@@ -386,12 +386,18 @@ svg .ext{stroke:#B7C8E0;stroke-width:.8;stroke-dasharray:2 2}
 .mini-tag.s{background:#E8D500;color:#1B1A17}
 .mini-tag.a{background:#E8661A}
 .sw .use{display:block;margin-top:-4px;font-size:11px;font-weight:600;color:var(--muted);line-height:1.1}
-.acc-home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.acc-home{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.acc-home>*,.acc-tabs>*{grid-column:span 3}
+.acc-home>:nth-child(-n+3),.acc-tabs>:nth-child(-n+3){grid-column:span 4}
 .acc-card .av.part{align-items:center;background:#fff;border:1px solid var(--line);min-height:120px}
 .acc-card .av.part svg{width:96px;height:96px}
-.acc-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.acc-tabs{grid-template-columns:repeat(12,minmax(0,1fr))!important}
 .opt .mi.pmi{display:grid;place-items:center;background:#fff;width:58px}
 .opt .mi.pmi svg{width:56px;height:56px}
+.acc-tabs>:nth-child(n+4){padding-left:12px;padding-right:12px;gap:10px}
+.acc-tabs>:nth-child(n+4) .mi.pmi{width:44px}
+.acc-tabs>:nth-child(n+4) .mi.pmi svg{width:42px;height:42px}
+.acc-tabs>:nth-child(n+4) .o-s{font-size:12px}
 .part-pv{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px}
 .part-pv svg{width:100%;max-width:260px;height:auto}
 .part-pv p{margin:0;font-weight:700;color:var(--navy);text-align:center}
@@ -727,6 +733,8 @@ table.recap{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
 @media (max-width:1000px){
   .acc-home{grid-template-columns:repeat(2,minmax(0,1fr))}
   .acc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .acc-home>*,.acc-tabs>*,.acc-home>:nth-child(-n+3),.acc-tabs>:nth-child(-n+3){grid-column:auto}
+  .acc-home>:last-child:nth-child(odd),.acc-tabs>:last-child:nth-child(odd){grid-column:1/-1}
   .diam-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .sign-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
@@ -789,6 +797,7 @@ table.recap{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
   .sign-opt .sv,.sign-opt .sv svg{width:70px}
   .acc-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .acc-home,.acc-uses{grid-template-columns:minmax(0,1fr)}
+  .acc-home>:last-child:nth-child(odd),.acc-tabs>:last-child:nth-child(odd){grid-column:auto}
   .acc-tabs{grid-template-columns:minmax(0,1fr)!important}
   .acc-card{grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px}
   .acc-card .av svg{width:72px}
@@ -940,7 +949,7 @@ table.recap{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
         <div class="sec-head">
           <div>
             <h2><span class="slashes" aria-hidden="true"><i></i><i></i></span>Accessoires de balisage</h2>
-            <p>Accessoires et pièces détachées : bride de fixation, support filets, étoiles anti-glisse, pointes, bouchons et stickers.</p>
+            <p>Accessoires et pièces détachées : bride de fixation, support filets, têtes à frapper, étoiles anti-glisse, pointes, bouchons et stickers.</p>
           </div>
         </div>
         <div class="acc-home" id="homeAcc"></div>
@@ -1819,14 +1828,46 @@ ACC.etoile = { id: "etoile", name: "Étoile anti-glisse", part: true };
 ACC.pointe = { id: "pointe", name: "Pointe", part: true };
 ACC.bouchon = { id: "bouchon", name: "Bouchon", part: true };
 ACC.sticker = { id: "sticker", name: "Sticker", part: true };
-const ACC_ORDER = ["bride", "filet", "etoile", "pointe", "bouchon", "sticker"];
+/* Tête à frapper du piquet support filets, vendue seule : Ø25, Ø30, Ø35, toutes couleurs (cotes à confirmer) */
+ACC.tete = { id: "tete", name: "Tête à frapper", part: true, diams: [25, 30, 35] };
+const ACC_ORDER = ["bride", "filet", "tete", "etoile", "pointe", "bouchon", "sticker"];
 const ACC_COL = {
   orange: { key: "acc-or", base: "#F2701D", dark: "#A43F06", light: "#FFC08C" },
   jaune: { key: "acc-ja", base: "#F4D51C", dark: "#9C8100", light: "#FFF6B0" },
   blanc: { key: "acc-bl", base: "#EEF1F4", dark: "#9EA7B3", light: "#FFFFFF" }
 };
+/* Couleurs au choix pour la gaine du piquet support filets (jaune par défaut) et la tête à frapper (orange par défaut).
+   fem : accord avec « gaine » et « tête ». */
+const ACC_PAL = (() => {
+  const src = { jaune: ["Jaune", "jaune", ACC_COL.jaune], fluo: ["Jaune fluo", "jaune fluo", COLORS.jaune], orange: ["Orange", "orange", ACC_COL.orange],
+    rouge: ["Rouge", "rouge", COLORS.rouge], bleu: ["Bleu", "bleue", COLORS.bleu], ciel: ["Bleu ciel", "bleu ciel", COLORS.ciel], vert: ["Vert", "verte", COLORS.vert],
+    violet: ["Violet", "violette", COLORS.violet], magenta: ["Magenta", "magenta", COLORS.magenta], noir: ["Noir", "noire", COLORS.noir], blanc: ["Blanc", "blanche", ACC_COL.blanc] };
+  return Object.fromEntries(Object.entries(src).map(([k, [name, fem, c]]) => [k, { key: "ap-" + k, name, fem, base: c.base, dark: c.dark, light: c.light }]));
+})();
+const ACC_PAL_ORDER = Object.keys(ACC_PAL);
+/* tête à frapper : boucle latérale, cloche, collier d'encliquetage (mm depuis le haut : cloche 0-44, collier 48-62) */
+function teteBody(X, m, k, cx, grad, hc) {
+  const Y = ACC.filet.y, og = grad(hc), lw = 5 * k;
+  const loop = `M${X(12)} ${f2(m(15))}C${X(30)} ${f2(m(14))} ${X(35)} ${f2(m(28))} ${X(34)} ${f2(m(40))}C${X(33)} ${f2(m(53))} ${X(27)} ${f2(m(58))} ${X(16)} ${f2(m(56))}`;
+  let b = `<path d="${loop}" fill="none" stroke="${mix(hc.dark, "#000000", .15)}" stroke-width="${f2(lw + 1.6)}" stroke-linecap="round"/><path d="${loop}" fill="none" stroke="${hc.base}" stroke-width="${f2(lw)}" stroke-linecap="round"/>`;
+  b += `<path d="${loop}" fill="none" stroke="${hc.light}" stroke-width="${f2(lw * .25)}" stroke-linecap="round" opacity=".7" transform="translate(${f2(-lw * .18)} ${f2(-lw * .12)})"/>`;
+  b += `<rect x="${X(-17)}" y="${f2(m(Y.colT))}" width="${f2(34 * k)}" height="${f2(m(Y.colB) - m(Y.colT))}" rx="${f2(3 * k)}" fill="${og}"/>`;
+  b += `<rect x="${X(-17)}" y="${f2(m(Y.colB) - 1.2 * k)}" width="${f2(34 * k)}" height="${f2(1.2 * k)}" fill="#000" opacity=".2"/>`;
+  b += `<path d="M${X(-21)} ${f2(m(1.5))}C${X(-14)} ${f2(m(10))} ${X(-11)} ${f2(m(18))} ${X(-12)} ${f2(m(28))}C${X(-12.5)} ${f2(m(36))} ${X(-14)} ${f2(m(41))} ${X(-15.5)} ${f2(m(Y.bell))}L${X(15.5)} ${f2(m(Y.bell))}C${X(14)} ${f2(m(41))} ${X(12.5)} ${f2(m(36))} ${X(12)} ${f2(m(28))}C${X(11)} ${f2(m(18))} ${X(14)} ${f2(m(10))} ${X(21)} ${f2(m(1.5))}Z" fill="${og}"/>`;
+  b += `<ellipse cx="${f2(cx)}" cy="${f2(m(1.5))}" rx="${f2(21 * k)}" ry="${f2(Math.max(1.4, 2.6 * k))}" fill="${mix(hc.base, hc.dark, .45)}"/><ellipse cx="${f2(cx)}" cy="${f2(m(1.5))}" rx="${f2(16 * k)}" ry="${f2(Math.max(1, 1.8 * k))}" fill="${mix(hc.base, hc.dark, .12)}"/>`;
+  b += `<rect x="${X(-15.5)}" y="${f2(m(Y.bell) - 1 * k)}" width="${f2(31 * k)}" height="${f2(1 * k)}" fill="#000" opacity=".18"/>`;
+  return b;
+}
+/* tête à frapper seule, vue de face, dans un carré */
+function svgTete(color = "orange", size = 150) {
+  const hc = ACC_PAL[color] || ACC_PAL.orange, C = svgCtx();
+  const k = Math.min(size * .8 / 62, size * .86 / 57), cx = size / 2 - 7 * k, yTop = (size - 62 * k) / 2;
+  const body = teteBody(v => f2(cx + v * k), y => yTop + y * k, k, cx, c => C.lin("t-" + c.key, tubeStops(c)), hc);
+  const shadow = `<ellipse cx="${f2(cx)}" cy="${f2(yTop + 63.5 * k)}" rx="${f2(19 * k)}" ry="${f2(2.2 * k)}" fill="#0b2a55" opacity=".1"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">${C.defs()}${shadow}${body}</svg>`;
+}
 function svgFilet(o = {}) {
-  o = Object.assign({ W: 360, H: 600, cotes: false, labels: false, ground: true, kx: 3.4, topM: 14, botM: 22, fit: true }, o);
+  o = Object.assign({ W: 360, H: 600, cotes: false, labels: false, ground: true, kx: 3.4, topM: 14, botM: 22, fit: true, gaine: "jaune", tete: "orange" }, o);
   const A = ACC.filet, Y = A.y, Ht = A.H, C = svgCtx();
   const groundY = o.H - o.botM;
   const U = (groundY - o.topM) / (o.fit ? Ht : (o.refH || MAXH));
@@ -1856,18 +1897,10 @@ function svgFilet(o = {}) {
   // gaine blanche puis gaine jaune
   b += tube(Y.yel1 - 6, Y.whi1, 6, ACC_COL.blanc);
   b += `<rect x="${X(-6)}" y="${f2(m(Y.whi1) - Math.max(.6, .5 * k))}" width="${f2(12 * k)}" height="${f2(Math.max(.6, .5 * k))}" fill="#000" opacity=".22"/>`;
-  b += tube(Y.yel0, Y.yel1, 7.5, ACC_COL.jaune);
+  b += tube(Y.yel0, Y.yel1, 7.5, ACC_PAL[o.gaine] || ACC_PAL.jaune);
   b += `<rect x="${X(-7.5)}" y="${f2(m(Y.yel1) - Math.max(.7, .6 * k))}" width="${f2(15 * k)}" height="${f2(Math.max(.7, .6 * k))}" fill="#000" opacity=".25"/>`;
-  // tête à frapper : boucle latérale, cloche, collier d'encliquetage
-  const og = grad(ACC_COL.orange), lw = 5 * k;
-  const loop = `M${X(12)} ${f2(m(15))}C${X(30)} ${f2(m(14))} ${X(35)} ${f2(m(28))} ${X(34)} ${f2(m(40))}C${X(33)} ${f2(m(53))} ${X(27)} ${f2(m(58))} ${X(16)} ${f2(m(56))}`;
-  b += `<path d="${loop}" fill="none" stroke="#8E3606" stroke-width="${f2(lw + 1.6)}" stroke-linecap="round"/><path d="${loop}" fill="none" stroke="#EE6A18" stroke-width="${f2(lw)}" stroke-linecap="round"/>`;
-  b += `<path d="${loop}" fill="none" stroke="#FFB27A" stroke-width="${f2(lw * .25)}" stroke-linecap="round" opacity=".7" transform="translate(${f2(-lw * .18)} ${f2(-lw * .12)})"/>`;
-  b += `<rect x="${X(-17)}" y="${f2(m(Y.colT))}" width="${f2(34 * k)}" height="${f2(m(Y.colB) - m(Y.colT))}" rx="${f2(3 * k)}" fill="${og}"/>`;
-  b += `<rect x="${X(-17)}" y="${f2(m(Y.colB) - 1.2 * k)}" width="${f2(34 * k)}" height="${f2(1.2 * k)}" fill="#000" opacity=".2"/>`;
-  b += `<path d="M${X(-21)} ${f2(m(1.5))}C${X(-14)} ${f2(m(10))} ${X(-11)} ${f2(m(18))} ${X(-12)} ${f2(m(28))}C${X(-12.5)} ${f2(m(36))} ${X(-14)} ${f2(m(41))} ${X(-15.5)} ${f2(m(Y.bell))}L${X(15.5)} ${f2(m(Y.bell))}C${X(14)} ${f2(m(41))} ${X(12.5)} ${f2(m(36))} ${X(12)} ${f2(m(28))}C${X(11)} ${f2(m(18))} ${X(14)} ${f2(m(10))} ${X(21)} ${f2(m(1.5))}Z" fill="${og}"/>`;
-  b += `<ellipse cx="${f2(cx)}" cy="${f2(m(1.5))}" rx="${f2(21 * k)}" ry="${f2(Math.max(1.4, 2.6 * k))}" fill="#C9530C"/><ellipse cx="${f2(cx)}" cy="${f2(m(1.5))}" rx="${f2(16 * k)}" ry="${f2(Math.max(1, 1.8 * k))}" fill="#E36414"/>`;
-  b += `<rect x="${X(-15.5)}" y="${f2(m(Y.bell) - 1 * k)}" width="${f2(31 * k)}" height="${f2(1 * k)}" fill="#000" opacity=".18"/>`;
+  // tête à frapper
+  b += teteBody(X, m, k, cx, grad, ACC_PAL[o.tete] || ACC_PAL.orange);
   // repères numérotés (comme la fiche technique)
   if (o.labels) {
     const lx = Math.max(16, cx - 70 * k - 30);
@@ -1889,8 +1922,8 @@ function svgFilet(o = {}) {
   const label = o.title ? `<title>${o.title}</title>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${o.W} ${o.H}" width="${o.pxW || o.W}" height="${o.pxH || o.H}" role="img"${o.title ? "" : ` aria-hidden="true"`}>${label}${C.defs()}${b}</svg>`;
 }
-function svgFiletThumb(len = 220, thick = 34) {
-  const inner = svgFilet({ W: thick, H: len, ground: false, topM: 4, botM: 3, kx: 5.2, maxRAll: thick * .4 });
+function svgFiletThumb(len = 220, thick = 34, gaine = "jaune") {
+  const inner = svgFilet({ W: thick, H: len, ground: false, topM: 4, botM: 3, kx: 5.2, maxRAll: thick * .4, gaine });
   const body = inner.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${len} ${thick}" width="${len}" height="${thick}" aria-hidden="true"><g transform="translate(0 ${thick}) rotate(-90)">${body}</g></svg>`;
 }
@@ -2486,13 +2519,17 @@ function signDescribe(s) {
 }
 
 /* ================= Accessoires : piquet support filets ================= */
-const ACC_SPECS = () => { const A = ACC.filet; return [`Hauteur totale assemblée : ${fmtMm(A.H)}`, ...A.parts.map(p => `${p.name} : ${p.detail}`), "Longueurs des composants et référence : à confirmer"]; };
+/* couleurs au choix (gaine du support filets, tête à frapper) */
+const cleanGaine = g => ACC_PAL[g] ? g : "jaune";
+const accFem = k => (ACC_PAL[k] || ACC_PAL.jaune).fem;
+const filetParts = g => ACC.filet.parts.map(p => p.id === "gj" ? { ...p, name: `Gaine ${accFem(cleanGaine(g))} Ø15 mm` } : p);
+const ACC_SPECS = g => { const A = ACC.filet; return [`Hauteur totale assemblée : ${fmtMm(A.H)}`, ...filetParts(g).map(p => `${p.name} : ${p.detail}`), "Longueurs des composants et référence : à confirmer"]; };
 const accId = l => ACC[l && l.acc] ? l.acc : "filet";
 const BRIDE_SPECS = ["Bride courbe crantée : fixe un panneau signalétique sur un piquet, ou un piquet sur un support (tube, poteau, paroi…)", "2 orifices de fixation Ø9 mm, entraxe axe à axe 74 mm",
   "Dimensions : 99 × 38 × 25 mm ; creux de 45 mm en haut à 15 mm au fond", "ABS ou PP selon version, noir RAL 9005, finition grainée"];
-const accDescribe = (id = "filet") => id === "bride" ? { name: `Bride de fixation ${ACC.bride.ref}`, specs: BRIDE_SPECS } : { name: ACC.filet.name, specs: ACC_SPECS() };
-const accGamme = (id = "filet") => id === "bride" ? "Bride de fixation 7NEG0261, noire, 99 × 38 × 25 mm, 2 orifices Ø9, entraxe 74 mm"
-  : "H 1 530 mm, tête à frapper orange clipsée, gaine jaune Ø15, gaine blanche Ø12, tige métal Ø10 pointée";
+const accDescribe = (id = "filet", g) => id === "bride" ? { name: `Bride de fixation ${ACC.bride.ref}`, specs: BRIDE_SPECS } : { name: `${ACC.filet.name}, gaine ${accFem(cleanGaine(g))}`, specs: ACC_SPECS(g) };
+const accGamme = (id = "filet", g) => id === "bride" ? "Bride de fixation 7NEG0261, noire, 99 × 38 × 25 mm, 2 orifices Ø9, entraxe 74 mm"
+  : `H 1 530 mm, tête à frapper orange clipsée, gaine ${accFem(cleanGaine(g))} Ø15, gaine blanche Ø12, tige métal Ø10 pointée`;
 /* vignette horizontale d'un visuel photo (bride) */
 function imgThumb(src, ar, len = 220, thick = 34) {
   const h = thick * .94, w = h * ar;
@@ -2501,12 +2538,13 @@ function imgThumb(src, ar, len = 220, thick = 34) {
 /* ================= Pièces détachées : étoiles, pointes, bouchons, stickers ================= */
 const isPartId = id => !!(ACC[id] && ACC[id].part);
 const liveDiams = f => DIAMS.filter(D => !D.soon && f(D)).map(D => D.d);
-const PART_DIAMS = { etoile: () => liveDiams(D => D.star), pointe: () => liveDiams(D => D.tips.length > 0), bouchon: () => liveDiams(D => !!CAPS[D.cap]),
+const PART_DIAMS = { tete: () => liveDiams(D => ACC.tete.diams.includes(D.d)), etoile: () => liveDiams(D => D.star), pointe: () => liveDiams(D => D.tips.length > 0), bouchon: () => liveDiams(D => !!CAPS[D.cap]),
   jalon: () => liveDiams(D => D.jalon === "stickers"), bande: () => liveDiams(() => true) };
 const STICKER_H = { jalon: JALON_LENS, bande: [50, 150] };
 const STICKER_NAME = { jalon: "Adhésif jalon", bande: "Bande rétro-réfléchissante adhésive" };
 const partDiams = (acc, p) => acc === "sticker" ? PART_DIAMS[p && p.type === "bande" ? "bande" : "jalon"]() : (PART_DIAMS[acc] || (() => []))();
 function defaultPart(acc) {
+  if (acc === "tete") return { d: 25, color: "orange" };
   if (acc === "etoile") return { d: 30 };
   if (acc === "pointe") return { d: 35, id: "p35" };
   if (acc === "bouchon") return { d: 30 };
@@ -2526,12 +2564,14 @@ function cleanPart(acc, p) {
     q.h = +q.h;
     if (q.type === "jalon") { if (!COLORS[q.color] || COLORS[q.color].topOnly || q.color === "neutre") q.color = "rouge"; } else delete q.color;
   }
-  const keep = { etoile: ["d"], pointe: ["d", "id"], bouchon: ["d"], sticker: q.type === "jalon" ? ["type", "d", "color", "h"] : ["type", "d", "h"] }[acc];
+  if (acc === "tete" && !ACC_PAL[q.color]) q.color = "orange";
+  const keep = { tete: ["d", "color"], etoile: ["d"], pointe: ["d", "id"], bouchon: ["d"], sticker: q.type === "jalon" ? ["type", "d", "color", "h"] : ["type", "d", "h"] }[acc];
   return Object.fromEntries(keep.map(k => [k, q[k]]));
 }
 const partCap = d => CAPS[DIAM[d].cap];
 function partDescribe(acc, p) {
   p = cleanPart(acc, p);
+  if (acc === "tete") return { name: `Tête à frapper ${accFem(p.color)} pour Ø${p.d}`, specs: ["Pièce détachée", "Tête à frapper clipsée, avec boucle latérale pour filets ou banderole", `Se clipse en tête d'un piquet Ø${p.d}`, `Couleur : ${lc(ACC_PAL[p.color].name)}`, "Cotes à confirmer"] };
   if (acc === "etoile") { const st = starDims(p.d); return { name: `Étoile anti-glisse Ø${p.d}`, specs: ["Pièce détachée", "3 branches, PEBD noir, épaisseur 6 mm", `S'enfile sur un piquet Ø${p.d}, envergure ${st.span} mm`, ...(st.ref ? [`Référence ${st.ref}`] : [])] }; }
   if (acc === "pointe") { const t = TIPS[p.id]; return { name: `${t.name} pour Ø${p.d}`, specs: ["Pièce détachée", t.use, `Hauteur ${fmtMm(t.total)}, dont ${fmtMm(t.exposed)} visibles hors du tube`, `Se goupille dans un tube Ø${p.d}`] }; }
   if (acc === "bouchon") { const c = partCap(p.d); return { name: c.type === "cran" ? c.name : `${c.name.replace(" pour Ø60", "")} pour piquet Ø${p.d}`, specs: ["Pièce détachée", c.type === "cran" ? "Bouchon à cran, s'emboîte dans le tube et se cloue" : "Bouchon capuchon, coiffe le tube et se colle", "Noir, pour la tête ou le pied du piquet", ...(c.tbc ? ["Cotes à confirmer"] : [])] }; }
@@ -2540,6 +2580,7 @@ function partDescribe(acc, p) {
 }
 function partGamme(acc, p) {
   p = cleanPart(acc, p);
+  if (acc === "tete") return `Tête à frapper clipsée ${accFem(p.color)} pour Ø${p.d}, boucle latérale, pièce détachée`;
   if (acc === "etoile") return `Étoile anti-glisse Ø${p.d}, PEBD noir, ép. 6 mm, pièce détachée`;
   if (acc === "pointe") return `${TIPS[p.id].name} pour Ø${p.d}, pièce détachée`;
   if (acc === "bouchon") return `${partDescribe(acc, p).name}, noir, pièce détachée`;
@@ -2547,6 +2588,7 @@ function partGamme(acc, p) {
 }
 function partDims(acc, p) {
   p = cleanPart(acc, p);
+  if (acc === "tete") return { diam: `Ø${p.d}`, haut: "à confirmer" };
   if (acc === "etoile") return { diam: `Ø${p.d}`, haut: `${starDims(p.d).span} mm` };
   if (acc === "pointe") return { diam: `Ø${p.d}`, haut: fmtMm(TIPS[p.id].total) };
   if (acc === "bouchon") return { diam: `Ø${p.d}`, haut: fmtMm(partCap(p.d).h) };
@@ -2579,6 +2621,7 @@ function stickerSvg(p, size) {
 }
 function partSvg(acc, p, size = 150) {
   p = cleanPart(acc, p);
+  if (acc === "tete") return svgTete(p.color, size);
   if (acc === "etoile") return starTopSvg(p.d, size);
   if (acc === "pointe") return svgTipCard(p.d, p.id, "neutre", size, size);
   if (acc === "bouchon") return svgDetail({ d: p.d, H: 1000, mode: "mono", c1: "neutre", tip: bottomsFor(p.d)[0], band: 0 }, "tete", size);
@@ -2589,7 +2632,7 @@ function partThumb(acc, p, len = 220, thick = 34) {
   const inner = partSvg(acc, p, 150).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${len} ${thick}" width="${len}" height="${thick}" aria-hidden="true"><svg x="${f2((len - thick) / 2)}" y="0" width="${thick}" height="${thick}" viewBox="0 0 150 150">${inner}</svg></svg>`;
 }
-const accThumb = (id, len, thick) => id === "bride" ? imgThumb(ACCIMG.bride_iso, 330 / 346, len, thick) : svgFiletThumb(len, thick);
+const accThumb = (id, len, thick, g) => id === "bride" ? imgThumb(ACCIMG.bride_iso, 330 / 346, len, thick) : svgFiletThumb(len, thick, cleanGaine(g));
 
 /* ================= Lucioled : visuels du book (rendus photo) ================= */
 const lucRender = k => LUCIMG["lit_" + (LUC.colors[k] ? k : "rouge")];
@@ -2647,14 +2690,14 @@ function lineRef(l, i) {
   return (isSign(l) ? "S" : isAcc(l) ? "A" : isLuc(l) ? "L" : "P") + pad2(k);
 }
 const refOf = id => { const i = state.lines.findIndex(l => l.id === id); return i < 0 ? "" : lineRef(state.lines[i], i); };
-const describeLine = l => isSign(l) ? signDescribe(l.sign) : isPart(l) ? partDescribe(l.acc, l.part) : isAcc(l) ? accDescribe(accId(l)) : isLuc(l) ? lucDescribe(l.luc) : describe(l.cfg);
+const describeLine = l => isSign(l) ? signDescribe(l.sign) : isPart(l) ? partDescribe(l.acc, l.part) : isAcc(l) ? accDescribe(accId(l), l.gaine) : isLuc(l) ? lucDescribe(l.luc) : describe(l.cfg);
 const lineDims = l => isSign(l) ? { diam: "-", haut: `${SIGN_SIZE.w} × ${SIGN_SIZE.h} mm` } : isPart(l) ? partDims(l.acc, l.part) : isBride(l) ? { diam: "Ø9", haut: "99 × 38 mm" } : isAcc(l) ? { diam: "Ø15", haut: fmtMm(ACC.filet.H) } : isLuc(l) ? { diam: "Ø25", haut: "383" + NB + "mm" } : { diam: `Ø${l.cfg.d}`, haut: fmtMm(l.cfg.H) };
 function signGamme(s) {
   const custom = SIGN[s.id] && SIGN[s.id].custom, p = PICTOS.find(x => x.id === s.picto), t = signLines(s).map(x => x.toUpperCase()).join(" / ");
   return ["PVC jaune 3 mm", "510 × 520 mm", "impression noire", ...(custom ? [p && p.id !== "none" ? `pictogramme ${lc(p.name)}` : "sans pictogramme", t ? `texte ${t}` : ""] : [])].filter(Boolean).join(", ");
 }
-const lineGamme = l => isSign(l) ? signGamme(l.sign) : isPart(l) ? partGamme(l.acc, l.part) : isAcc(l) ? accGamme(accId(l)) : isLuc(l) ? lucGamme(l.luc) : specLine(l.cfg);
-const lineThumb = (l, len, thick) => isPart(l) ? partThumb(l.acc, l.part, len, thick) : isAcc(l) ? accThumb(accId(l), len, thick) : isLuc(l) ? lucRenderThumb(l.luc.led, len, thick) : svgThumb(l.cfg, len, thick);
+const lineGamme = l => isSign(l) ? signGamme(l.sign) : isPart(l) ? partGamme(l.acc, l.part) : isAcc(l) ? accGamme(accId(l), l.gaine) : isLuc(l) ? lucGamme(l.luc) : specLine(l.cfg);
+const lineThumb = (l, len, thick) => isPart(l) ? partThumb(l.acc, l.part, len, thick) : isAcc(l) ? accThumb(accId(l), len, thick, l.gaine) : isLuc(l) ? lucRenderThumb(l.luc.led, len, thick) : svgThumb(l.cfg, len, thick);
 const lineVisual = (l, big) => isSign(l) ? svgSign(l.sign, { w: big ? 150 : 104, h: big ? 153 : 106 }) : lineThumb(l, 300, 52);
 
 /* ================= État ================= */
@@ -2667,7 +2710,7 @@ function genOrderNo() {
 const emptyCfg = () => ({ d: null, H: null, mode: null, c1: null, c2: null, top: null, jl: null, jn: null, tip: null, band: null, star: 0, starPos: 300, luc: null, lucCold: 0 });
 const freshDraft = () => ({ cfg: emptyCfg(), ws: 1, editId: null, q: 1, obs: "" });
 const freshSign = () => ({ sign: { id: "teleski", lines: ["", ""], picto: "danger" }, editId: null, q: 1, obs: "" });
-const freshAcc = (acc = "filet") => ({ acc, part: defaultPart(acc), editId: null, q: 1, obs: "" });
+const freshAcc = (acc = "filet") => ({ acc, part: defaultPart(acc), gaine: "jaune", editId: null, q: 1, obs: "" });
 const freshLuc = () => ({ led: "rouge", cold: 0, mount: "piquet", editId: null, q: 1, obs: "" });
 function freshState() {
   return { orderNo: genOrderNo(), createdAt: new Date().toISOString(), lines: [], draft: freshDraft(), sdraft: freshSign(), adraft: freshAcc(), ldraft: freshLuc(),
@@ -2685,12 +2728,13 @@ function loadState() {
       st.sdraft.sign = { ...freshSign().sign, ...st.sdraft.sign };
       st.lines = (Array.isArray(s.lines) ? s.lines : []).map(l => l && ({ ...l, kind: ["sign", "acc", "luc"].includes(l.kind) ? l.kind : "stake" }))
         .filter(l => l && l.q > 0 && (l.kind === "sign" ? !signError(l.sign) : l.kind === "acc" ? !!ACC[l.acc || "filet"] : l.kind === "luc" ? !!(l.luc && LUC.colors[l.luc.led]) : (l.cfg && cfgValid({ ...emptyCfg(), ...l.cfg }))))
-        .map(l => ({ id: l.id || uid(), kind: l.kind, ...(l.kind === "sign" ? { sign: cleanSign(l.sign) } : l.kind === "acc" ? { acc: ACC[l.acc] ? l.acc : "filet", ...(isPartId(l.acc) ? { part: cleanPart(l.acc, l.part) } : {}) } : l.kind === "luc" ? { luc: { led: l.luc.led, cold: l.luc.cold ? 1 : 0 } } : { cfg: { ...emptyCfg(), ...l.cfg } }), q: Math.min(99999, Math.floor(l.q)), obs: String(l.obs || "") }));
+        .map(l => ({ id: l.id || uid(), kind: l.kind, ...(l.kind === "sign" ? { sign: cleanSign(l.sign) } : l.kind === "acc" ? { acc: ACC[l.acc] ? l.acc : "filet", ...(isPartId(l.acc) ? { part: cleanPart(l.acc, l.part) } : {}), ...(ACC[l.acc] ? {} : { gaine: "jaune" }), ...(l.acc === "filet" ? { gaine: cleanGaine(l.gaine) } : {}) } : l.kind === "luc" ? { luc: { led: l.luc.led, cold: l.luc.cold ? 1 : 0 } } : { cfg: { ...emptyCfg(), ...l.cfg } }), q: Math.min(99999, Math.floor(l.q)), obs: String(l.obs || "") }));
       if (st.draft.editId && !st.lines.some(l => l.id === st.draft.editId)) st.draft.editId = null;
       if (st.sdraft.editId && !st.lines.some(l => l.id === st.sdraft.editId)) st.sdraft.editId = null;
       if (st.adraft.editId && !st.lines.some(l => l.id === st.adraft.editId)) st.adraft.editId = null;
       if (!ACC[st.adraft.acc]) st.adraft.acc = "filet";
       st.adraft.part = isPartId(st.adraft.acc) ? cleanPart(st.adraft.acc, st.adraft.part) : null;
+      st.adraft.gaine = cleanGaine(st.adraft.gaine);
       if (st.ldraft.editId && !st.lines.some(l => l.id === st.ldraft.editId)) st.ldraft.editId = null;
       return st;
     }
@@ -2717,6 +2761,8 @@ function totals() {
 }
 
 /* ================= Petits visuels ================= */
+const palBg = k => `linear-gradient(90deg,${tubeStops(ACC_PAL[k]).map(([o, c]) => `${c} ${Math.round(o * 100)}%`).join(",")})`;
+const palSwatches = (attr, cur, label) => `<div class="swatches" role="group" aria-label="${label}">${ACC_PAL_ORDER.map(k => `<button type="button" class="sw" ${attr}="${k}" aria-pressed="${cur === k}"><span class="chip" style="background:${palBg(k)}"></span><span class="nm">${esc(ACC_PAL[k].name)}</span></button>`).join("")}</div>`;
 const swatchBg = k => (COLORS[k].prism ? "repeating-linear-gradient(90deg,rgba(255,255,255,.42) 0 1.5px,rgba(255,255,255,0) 1.5px 6px)," : "")
   + `linear-gradient(90deg,${tubeStops(COLORS[k]).map(([o, c]) => `${c} ${Math.round(o * 100)}%`).join(",")})`;
 function miniStyle(mode, d) {
@@ -2880,10 +2926,10 @@ function accCard() {
   <button type="button" class="acc-card" data-acc-go="filet">
     <span class="av">${svgFilet({ W: 120, H: 300, ground: true, groundLine: false, kx: 3.6, topM: 10, botM: 14 })}</span>
     <span class="at"><b>${esc(A.name)}</b>
-      <span>Tête à frapper clipsée avec boucle pour filets ou banderole, gaine jaune Ø15, gaine blanche Ø12, tige métallique Ø10 pointée.</span>
-      <span class="specline"><span class="sp">${ICON.height}H${NB}${fmtMm(A.H)}</span><span class="sp">${ICON.dia}Ø15</span></span>
+      <span>Tête à frapper clipsée avec boucle pour filets ou banderole, gaine Ø15 de la couleur de votre choix, gaine blanche Ø12, tige métallique Ø10 pointée.</span>
+      <span class="specline"><span class="sp">${ICON.height}H${NB}${fmtMm(A.H)}</span><span class="sp">${ICON.dia}Ø15</span><span class="sp">Gaine au choix</span></span>
       <span class="go">Commander${ICON.arrow}</span></span></button>
-  ${[["etoile", "Étoiles anti-glisse", "Pièce détachée pour piquets Ø25, Ø30 et Ø35.", { d: 30 }], ["pointe", "Pointes", "Toutes les pointes, dans le diamètre de vos piquets.", { d: 35, id: "p35" }],
+  ${[["tete", "Têtes à frapper", "La tête du support filets, vendue seule, pour piquets Ø25, Ø30 et Ø35, dans la couleur de votre choix.", { d: 25, color: "orange" }], ["etoile", "Étoiles anti-glisse", "Pièce détachée pour piquets Ø25, Ø30 et Ø35.", { d: 30 }], ["pointe", "Pointes", "Toutes les pointes, dans le diamètre de vos piquets.", { d: 35, id: "p35" }],
     ["bouchon", "Bouchons", "Bouchons à cran et capuchons, du Ø25 au Ø60.", { d: 30 }], ["sticker", "Stickers", "Adhésifs jalon et bandes rétro-réfléchissantes adhésives.", { type: "jalon", d: 50, color: "rouge", h: 300 }]]
     .map(([id, t, sub, p]) => `<button type="button" class="acc-card" data-acc-go="${id}"><span class="av part">${partSvg(id, p, 100)}</span><span class="at"><b>${t}</b><span>${sub}</span><span class="go">Commander${ICON.arrow}</span></span></button>`).join("")}`;
 }
@@ -3345,13 +3391,14 @@ function addLuc() {
 const ACC_TABS = [
   ["bride", "Bride de fixation", "Panneau sur piquet, piquet sur support", () => `<span class="mi photo"><img src="${ACCIMG.bride_iso}" alt=""></span>`],
   ["filet", "Piquet support filets", "Accroche filets et banderoles", () => `<span class="mi">${svgFilet({ W: 34, H: 92, ground: false, kx: 5, topM: 3, botM: 3 })}</span>`],
+  ["tete", "Têtes à frapper", "Ø25, Ø30 et Ø35, toutes couleurs", () => `<span class="mi pmi">${partSvg("tete", { d: 25, color: "orange" }, 60)}</span>`],
   ["etoile", "Étoiles anti-glisse", "Ø25, Ø30 et Ø35", () => `<span class="mi pmi">${partSvg("etoile", { d: 30 }, 60)}</span>`],
   ["pointe", "Pointes", "Toutes les pointes, par diamètre", () => `<span class="mi pmi">${partSvg("pointe", { d: 35, id: "p35" }, 60)}</span>`],
   ["bouchon", "Bouchons", "Bouchons à cran et capuchons", () => `<span class="mi pmi">${partSvg("bouchon", { d: 30 }, 60)}</span>`],
   ["sticker", "Stickers", "Adhésifs jalon, bandes rétro-réfléchissantes", () => `<span class="mi pmi">${partSvg("sticker", { type: "jalon", d: 50, color: "rouge", h: 300 }, 60)}</span>`]];
 const accTabs = (ad, editing) => editing ? "" : `<h2 class="block-title">Accessoire</h2>
     <div class="mode-grid acc-tabs" role="group" aria-label="Accessoire">${ACC_TABS.map(([id, t, sub, vis]) => `<button type="button" class="opt mode" data-acc="${id}" aria-pressed="${(ad.acc || "filet") === id}"><span class="check">${ICON.check}</span>${vis()}<span><span class="o-t">${t}</span><span class="o-s">${sub}</span></span></button>`).join("")}</div>`;
-const PART_HEAD = { etoile: ["Étoile anti-glisse", "Pièce détachée : 3 branches, PEBD noir, en Ø25, Ø30 et Ø35."], pointe: ["Pointes", "Pièces détachées : toutes les pointes, dans le diamètre de vos piquets."],
+const PART_HEAD = { tete: ["Tête à frapper", "Pièce détachée : la tête à frapper clipsée du support filets, avec sa boucle latérale, pour piquets Ø25, Ø30 et Ø35, dans la couleur de votre choix."], etoile: ["Étoile anti-glisse", "Pièce détachée : 3 branches, PEBD noir, en Ø25, Ø30 et Ø35."], pointe: ["Pointes", "Pièces détachées : toutes les pointes, dans le diamètre de vos piquets."],
   bouchon: ["Bouchons", "Pièces détachées : bouchons à cran (Ø25 à Ø35) et capuchons (Ø50, Ø60)."], sticker: ["Stickers", "Adhésifs jalon (Ø50, Ø60) et bandes rétro-réfléchissantes adhésives (tous diamètres)."] };
 function renderPart(ad, editing) {
   const acc = ad.acc, p = ad.part = cleanPart(acc, ad.part), D = partDescribe(acc, p);
@@ -3366,6 +3413,7 @@ function renderPart(ad, editing) {
     <div class="len-grid" role="group" aria-label="Diamètre du piquet">${partDiams(acc, p).map(d => chip("data-pd", d, p.d === d, `Ø${d}`, "mm")).join("")}</div>`;
   if (acc === "pointe") h += `<h2 class="block-title">Pointe <small>compatibles Ø${p.d}</small></h2>
     <div class="tip-grid" role="group" aria-label="Pointe">${DIAM[p.d].tips.map(id => `<button type="button" class="opt tip-card" data-pid="${id}" aria-pressed="${p.id === id}"><span class="check">${ICON.check}</span><span class="tv">${svgTipCard(p.d, id, "neutre", 124, 160)}</span><span class="tb"><span class="o-t">${esc(TIPS[id].name)}</span><span class="o-s">${esc(TIPS[id].use)}. Dépasse de ${fmtMm(TIPS[id].exposed)}.</span></span></button>`).join("")}</div>`;
+  if (acc === "tete") h += `<h2 class="block-title">Couleur de la tête</h2>${palSwatches("data-pc", p.color, "Couleur de la tête à frapper")}`;
   if (acc === "sticker" && p.type === "jalon") h += `<h2 class="block-title">Couleur</h2>
     <div class="swatches" role="group" aria-label="Couleur de l'adhésif">${COLOR_ORDER.map(k => `<button type="button" class="sw" data-pc="${k}" aria-pressed="${p.color === k}"><span class="chip" style="background:${swatchBg(k)}"></span><span class="nm">${esc(COLORS[k].name)}</span></button>`).join("")}</div>`;
   if (acc === "sticker") h += `<h2 class="block-title">Hauteur</h2>
@@ -3390,17 +3438,20 @@ function renderAcc() {
   const A = ACC.filet;
   $("#h-acc").innerHTML = `<span class="slashes" aria-hidden="true"><i></i><i></i></span>Piquet support filets`;
   $("#accLede").textContent = "Accroche filets et banderoles, hauteur assemblée 1 530 mm.";
-  $("#accPvTitle").textContent = "Votre piquet"; $("#accPvSub").textContent = "Vue d'ensemble";
+  const g = ad.gaine = cleanGaine(ad.gaine), gf = accFem(g);
+  $("#accPvTitle").textContent = "Votre piquet"; $("#accPvSub").textContent = `Gaine ${gf}`;
   $("#accBody").innerHTML = accTabs(ad, editing) + `
+    <h2 class="block-title">Couleur de la gaine <small>Ø15 mm</small></h2>
+    ${palSwatches("data-pg", g, "Couleur de la gaine")}
     <h2 class="block-title">Composants</h2>
-    <ol class="acc-parts">${A.parts.map(p => `<li><i>${p.n}</i><span><b>${esc(p.name)}</b>${esc(cap1(p.detail))}</span></li>`).join("")}</ol>
+    <ol class="acc-parts">${filetParts(g).map(p => `<li><i>${p.n}</i><span><b>${esc(p.name)}</b>${esc(cap1(p.detail))}</span></li>`).join("")}</ol>
     <div class="acc-facts">
       <div><b>Ø10 mm</b><span>tige pleine</span></div><div><b>Ø12 mm</b><span>gaine blanche</span></div>
-      <div><b>Ø15 mm</b><span>gaine jaune</span></div><div><b>${fmtInt(A.H)} mm</b><span>hauteur totale</span></div>
+      <div><b>Ø15 mm</b><span>gaine ${gf}</span></div><div><b>${fmtInt(A.H)} mm</b><span>hauteur totale</span></div>
     </div>
-    <div class="rule">${ICON.info}<span>Usage : support de filets et accroche de banderole. La tête se frappe pour enfoncer le piquet, puis se clipse sur la gaine jaune. Longueurs de chaque composant et référence : à confirmer.</span></div>
+    <div class="rule">${ICON.info}<span>Usage : support de filets et accroche de banderole. La tête se frappe pour enfoncer le piquet, puis se clipse sur la gaine. Longueurs de chaque composant et référence : à confirmer.</span></div>
     ${accQtyBlock(ad, editing)}`;
-  $("#accStage").innerHTML = svgFilet({ W: 320, H: 540, labels: true, cotes: true, kx: 4.4, title: A.name });
+  $("#accStage").innerHTML = svgFilet({ W: 320, H: 540, labels: true, cotes: true, kx: 4.4, title: `${A.name}, gaine ${gf}`, gaine: g });
 }
 function renderBride(ad, editing) {
   const Br = ACC.bride;
@@ -3435,11 +3486,11 @@ function addAcc() {
   const ad = AD(), q = Math.max(1, Math.min(99999, Math.floor(ad.q) || 1)), obs = String(ad.obs || "").trim();
   let id, msg;
   if (ad.editId && state.lines.some(l => l.id === ad.editId)) {
-    const l = state.lines.find(l => l.id === ad.editId); l.q = q; l.obs = obs; if (isPart(l)) l.part = cleanPart(l.acc, ad.part); id = l.id; msg = `Article ${refOf(id)} modifié.`;
+    const l = state.lines.find(l => l.id === ad.editId); l.q = q; l.obs = obs; if (isPart(l)) l.part = cleanPart(l.acc, ad.part); if (isFilet(l)) l.gaine = cleanGaine(ad.gaine); id = l.id; msg = `Article ${refOf(id)} modifié.`;
   } else {
     if (state.lines.length >= 60) { toast("60 articles maximum par commande.", null, "err"); return; }
     const acc = ACC[ad.acc] ? ad.acc : "filet";
-    id = uid(); state.lines.push({ id, kind: "acc", acc, ...(isPartId(acc) ? { part: cleanPart(acc, ad.part) } : {}), q, obs });
+    id = uid(); state.lines.push({ id, kind: "acc", acc, ...(isPartId(acc) ? { part: cleanPart(acc, ad.part) } : {}), ...(acc === "filet" ? { gaine: cleanGaine(ad.gaine) } : {}), q, obs });
     msg = isPartId(acc) ? `Article ${refOf(id)} ajouté à la commande : ${partDescribe(acc, ad.part).name}.` : `${acc === "bride" ? "Bride de fixation" : "Piquet support filets"} ${refOf(id)} ajouté${acc === "bride" ? "e" : ""} à la commande.`;
   }
   state.adraft = freshAcc(ad.acc); touch(); save(); go("order"); flashLine(id);
@@ -3455,7 +3506,7 @@ function flashLine(id) {
 function editLine(id) {
   const l = state.lines.find(x => x.id === id); if (!l) return;
   if (isSign(l)) { state.sdraft = { ...freshSign(), sign: { ...freshSign().sign, ...l.sign }, editId: id, q: l.q, obs: l.obs }; save(); go("sign"); return; }
-  if (isAcc(l)) { state.adraft = { ...freshAcc(accId(l)), part: isPart(l) ? cleanPart(l.acc, l.part) : null, editId: id, q: l.q, obs: l.obs }; save(); go("acc"); return; }
+  if (isAcc(l)) { state.adraft = { ...freshAcc(accId(l)), part: isPart(l) ? cleanPart(l.acc, l.part) : null, gaine: cleanGaine(l.gaine), editId: id, q: l.q, obs: l.obs }; save(); go("acc"); return; }
   if (isLuc(l)) { state.ldraft = { ...freshLuc(), led: l.luc.led, cold: l.luc.cold, mount: "seul", editId: id, q: l.q, obs: l.obs }; save(); go("luc"); return; }
   state.draft = { ...freshDraft(), cfg: { ...emptyCfg(), ...l.cfg }, ws: 6, editId: id, q: l.q, obs: l.obs,
     lenCustom: !LENGTH_PRESETS.includes(l.cfg.H), topCustom: l.cfg.mode === "bi" && !TOP_PRESETS.includes(l.cfg.top) };
@@ -3620,7 +3671,7 @@ function bom() {
     if (isBride(l)) { add("acc|bride", 8.6, `Bride de fixation ${ACC.bride.ref}`, "noire, 2 orifices Ø9", l.q); continue; }
     if (isAcc(l)) {
       add("acc|tete", 8.1, "Tête à frapper clipsée orange", "support filets", l.q);
-      add("acc|gj", 8.2, "Gaine jaune Ø15", "support filets", l.q);
+      add(`acc|gj|${cleanGaine(l.gaine)}`, 8.2, `Gaine ${accFem(cleanGaine(l.gaine))} Ø15`, "support filets", l.q);
       add("acc|gb", 8.3, "Gaine blanche Ø12", "support filets", l.q);
       add("acc|tige", 8.4, "Tige métallique Ø10 pointée", "support filets", l.q);
       continue;
@@ -4011,8 +4062,8 @@ async function buildPdf() {
       zooms.push([]); continue;
     }
     if (isAcc(l)) {
-      thumbs.push(await doc.embedPng(await svgToPng(svgFiletThumb(440, 52), 440, 52, 2)));
-      bigs.push(await doc.embedPng(await svgToPng(svgFilet({ W: 360, H: 600, labels: true, cotes: true, groundLine: false }), 360, 600, 2)));
+      thumbs.push(await doc.embedPng(await svgToPng(svgFiletThumb(440, 52, cleanGaine(l.gaine)), 440, 52, 2)));
+      bigs.push(await doc.embedPng(await svgToPng(svgFilet({ W: 360, H: 600, labels: true, cotes: true, groundLine: false, gaine: cleanGaine(l.gaine) }), 360, 600, 2)));
       zooms.push([]); continue;
     }
     if (isSign(l)) {
@@ -4081,9 +4132,8 @@ async function buildPdf() {
     svg(p, `M${W - 133.27} ${H - 27.92} L${W - 128.19} ${H - 24.75} L${W - 131.37} ${H - 25.07} L${W - 133.27} ${H - 23.48} L${W - 135.81} ${H - 25.38} L${W - 138.35} ${H - 24.43} Z M${W - 50.77} ${H - 33.0} L${W - 44.42} ${H - 29.19} L${W - 48.23} ${H - 29.83} L${W - 50.77} ${H - 27.61} L${W - 53.31} ${H - 29.83} L${W - 56.48} ${H - 28.88} Z`, { color: C.white });
     svg(p, `M${W - 171.35} ${H - 0.0} L${W - 126.92} ${H - 7.62} L${W - 101.54} ${H - 12.69} L${W - 81.23} ${H - 8.88} L${W - 53.31} ${H - 20.31} L${W - 31.73} ${H - 11.42} L${W - 16.5} ${H - 16.5} L${W - 0.0} ${H - 12.69} V${H - 0.0}Z`, { color: C.blue });
     svg(p, `M${W - 53.31} ${H - 20.31} L${W - 48.87} ${H - 17.45} L${W - 51.4} ${H - 17.77} L${W - 53.31} ${H - 16.18} L${W - 55.21} ${H - 17.77} L${W - 57.75} ${H - 17.13} Z`, { color: C.white });
-    const lh = 27, lhS = lh * 96 / 70, lw = lhS * logo.width / logo.height;
-    p.drawImage(logo, { x: M - 3, y: H - 20 - lh, width: lw, height: lhS });
-    spaced(p, "INTERNATIONAL", M - 3 + lw - 6, H - 20 - lh - 9, 6.6, 2.05, F.b, C.navy, true);
+    const lh = 34, lw = lh * logo.width / logo.height;
+    p.drawImage(logo, { x: M - 3, y: H - 14 - lh, width: lw, height: lh });
     const tag = "BALISAGE / MARQUAGE EXTÉRIEUR";
     const tws = spaced(p, tag, W - M, H - 41, 8.4, 1.75, F.r, C.tag, true);
     p.drawLine({ start: { x: W * 0.43, y: H - 38 }, end: { x: W - M - tws - 14, y: H - 38 }, thickness: 0.8, color: C.blue, opacity: 0.5 });
@@ -4437,11 +4487,11 @@ async function buildPdf() {
     const fx = bx + bw + 34, fW = W - M - fx;
     let yy = top - 12;
     const pill = (label, x) => { const w = tw(label, F.b, 9) + 16; svg(fp, rr(x, yy - 5, w, 17, 8.5), { color: C.glacier }); txt(fp, label, x + 8, yy, { font: F.b, size: 9, color: C.navy }); return w; };
-    const w1 = pill("Ø15 mm", fx); pill(`H ${fmtMm(A.H)}`, fx + w1 + 8);
+    const w1 = pill("Ø15 mm", fx), w2 = pill(`H ${fmtMm(A.H)}`, fx + w1 + 8); pill(`Gaine ${accFem(cleanGaine(l.gaine))}`, fx + w1 + w2 + 16);
     yy -= 30;
     txt(fp, "Nomenclature", fx, yy, { font: F.bi, size: 10, color: C.blue });
     yy -= 18;
-    A.parts.forEach(pt => {
+    filetParts(l.gaine).forEach(pt => {
       fp.drawCircle({ x: fx + 8, y: yy + 3, size: 8, borderColor: C.blue, borderWidth: 1.2, color: C.white });
       txt(fp, String(pt.n), fx + 8, yy, { font: F.b, size: 8.6, color: C.blue, align: "center" });
       txt(fp, pt.name, fx + 24, yy + 3.5, { font: F.b, size: 9.6, color: C.navy });
@@ -4698,6 +4748,7 @@ function bind() {
       if (k.pst && k.pst !== p.type) { p.type = k.pst; p.h = null; }
       ad.part = cleanPart(ad.acc, p); save(); const y = scrollY; renderAcc(); window.scrollTo(0, y); return;
     }
+    if (t.matches("[data-pg]")) { const ad = AD(); ad.gaine = cleanGaine(t.dataset.pg); save(); const y = scrollY; renderAcc(); window.scrollTo(0, y); return; }
     if (t.matches("[data-aq]")) { setAccQty(AD().q + +t.dataset.aq); return; }
     if (t.id === "addAcc") { addAcc(); return; }
     if (t.id === "cancelAccEdit") { state.adraft = freshAcc(AD().acc); save(); go("order"); return; }
