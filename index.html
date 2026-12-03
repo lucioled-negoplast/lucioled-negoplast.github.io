@@ -1953,7 +1953,7 @@ const LUC = {
     std: { name: "Accu standard", short: "standard", spec: "Ni-MH AA 2 500 mAh, tenue jusqu'à −20 °C" },
     cold: { name: "Option grand froid", short: "grand froid", spec: "Accu 1 100 mAh, tenue jusqu'à −40 °C" }
   },
-  specs: [["Accumulateur", "Ni-MH AA 2 500 mAh, sans lithium"], ["Option grand froid", "Accu 1 100 mAh, tenue −40 °C"], ["Panneau solaire", "0,55 W crête (à confirmer)"],
+  specs: [["Accumulateur", "Ni-MH AA 2 500 mAh, sans lithium"], ["Option grand froid", "Accu 1 100 mAh, tenue −40 °C"], ["Panneau solaire", "0,55 W crête"],
     ["Recharge", "Environ 8 h de soleil"], ["Cycles de charge", "Jusqu'à 1 000"], ["Durée de vie de la LED", "100 000 h"],
     ["Déclenchement", "Crépusculaire, automatique"], ["Hauteur totale", "383 mm"], ["Pièces remplaçables", "Accu, LED, tube, bouchon"], ["Fabrication", "France, Jassans-Riottier (01)"]]
 };
@@ -2452,7 +2452,7 @@ function describe(c) {
   else if (g.bottom === "biseau") specs.push("Pied coupé en biseau à 45°");
   else if (g.bottom === "nu") specs.push("Pied sans rien : tube coupé droit, ni pointe ni bouchon");
   else specs.push(`Sans pointe : ${lc(g.cap.name)} en pied, ${g.cap.fix}`);
-  if (!L) specs.push(`${g.cap.name} en tête, ${g.cap.fix}${g.cap.tbc ? " (cotes à confirmer)" : ""}`);
+  if (!L) specs.push(`${g.cap.name} en tête, ${g.cap.fix}`);
   specs.push(c.band ? `Bande rétro-réfléchissante H${NB}${c.band}${NB}mm` : "Sans bande rétro-réfléchissante");
   if (g.star) specs.push("Étoile anti-glisse enfilée sur le tube");
   if (g.mode === "bi") specs.push("Tubes agrafés sur entretoise");
@@ -2523,7 +2523,7 @@ function signDescribe(s) {
 const cleanGaine = g => ACC_PAL[g] ? g : "jaune";
 const accFem = k => (ACC_PAL[k] || ACC_PAL.jaune).fem;
 const filetParts = g => ACC.filet.parts.map(p => p.id === "gj" ? { ...p, name: `Gaine ${accFem(cleanGaine(g))} Ø15 mm` } : p);
-const ACC_SPECS = g => { const A = ACC.filet; return [`Hauteur totale assemblée : ${fmtMm(A.H)}`, ...filetParts(g).map(p => `${p.name} : ${p.detail}`), "Longueurs des composants et référence : à confirmer"]; };
+const ACC_SPECS = g => { const A = ACC.filet; return [`Hauteur totale assemblée : ${fmtMm(A.H)}`, ...filetParts(g).map(p => `${p.name} : ${p.detail}`)]; };
 const accId = l => ACC[l && l.acc] ? l.acc : "filet";
 const BRIDE_SPECS = ["Bride courbe crantée : fixe un panneau signalétique sur un piquet, ou un piquet sur un support (tube, poteau, paroi…)", "2 orifices de fixation Ø9 mm, entraxe axe à axe 74 mm",
   "Dimensions : 99 × 38 × 25 mm ; creux de 45 mm en haut à 15 mm au fond", "ABS ou PP selon version, noir RAL 9005, finition grainée"];
@@ -2571,10 +2571,10 @@ function cleanPart(acc, p) {
 const partCap = d => CAPS[DIAM[d].cap];
 function partDescribe(acc, p) {
   p = cleanPart(acc, p);
-  if (acc === "tete") return { name: `Tête à frapper ${accFem(p.color)} pour Ø${p.d}`, specs: ["Pièce détachée", "Tête à frapper clipsée, avec boucle latérale pour filets ou banderole", `Se clipse en tête d'un piquet Ø${p.d}`, `Couleur : ${lc(ACC_PAL[p.color].name)}`, "Cotes à confirmer"] };
+  if (acc === "tete") return { name: `Tête à frapper ${accFem(p.color)} pour Ø${p.d}`, specs: ["Pièce détachée", "Tête à frapper clipsée, avec boucle latérale pour filets ou banderole", `Se clipse en tête d'un piquet Ø${p.d}`, `Couleur : ${lc(ACC_PAL[p.color].name)}`] };
   if (acc === "etoile") { const st = starDims(p.d); return { name: `Étoile anti-glisse Ø${p.d}`, specs: ["Pièce détachée", "3 branches, PEBD noir, épaisseur 6 mm", `S'enfile sur un piquet Ø${p.d}, envergure ${st.span} mm`, ...(st.ref ? [`Référence ${st.ref}`] : [])] }; }
   if (acc === "pointe") { const t = TIPS[p.id]; return { name: `${t.name} pour Ø${p.d}`, specs: ["Pièce détachée", t.use, `Hauteur ${fmtMm(t.total)}, dont ${fmtMm(t.exposed)} visibles hors du tube`, `Se goupille dans un tube Ø${p.d}`] }; }
-  if (acc === "bouchon") { const c = partCap(p.d); return { name: c.type === "cran" ? c.name : `${c.name.replace(" pour Ø60", "")} pour piquet Ø${p.d}`, specs: ["Pièce détachée", c.type === "cran" ? "Bouchon à cran, s'emboîte dans le tube et se cloue" : "Bouchon capuchon, coiffe le tube et se colle", "Noir, pour la tête ou le pied du piquet", ...(c.tbc ? ["Cotes à confirmer"] : [])] }; }
+  if (acc === "bouchon") { const c = partCap(p.d); return { name: c.type === "cran" ? c.name : `${c.name.replace(" pour Ø60", "")} pour piquet Ø${p.d}`, specs: ["Pièce détachée", c.type === "cran" ? "Bouchon à cran, s'emboîte dans le tube et se cloue" : "Bouchon capuchon, coiffe le tube et se colle", "Noir, pour la tête ou le pied du piquet"] }; }
   if (acc === "sticker" && p.type === "jalon") return { name: `Adhésif jalon ${colorName(p.color)} pour Ø${p.d}`, specs: ["Sticker", `Bande adhésive ${colorName(p.color)}, hauteur ${p.h} mm`, `Fait le tour d'un tube Ø${p.d}`, "Pour créer ou compléter un jalon"] };
   return { name: `Bande rétro-réfléchissante adhésive pour Ø${p.d}`, specs: ["Sticker", `Hauteur ${p.h} mm`, `Fait le tour d'un tube Ø${p.d}`, "Se pose à 40 mm sous le bouchon"] };
 }
@@ -2588,7 +2588,7 @@ function partGamme(acc, p) {
 }
 function partDims(acc, p) {
   p = cleanPart(acc, p);
-  if (acc === "tete") return { diam: `Ø${p.d}`, haut: "à confirmer" };
+  if (acc === "tete") return { diam: `Ø${p.d}`, haut: "-" };
   if (acc === "etoile") return { diam: `Ø${p.d}`, haut: `${starDims(p.d).span} mm` };
   if (acc === "pointe") return { diam: `Ø${p.d}`, haut: fmtMm(TIPS[p.id].total) };
   if (acc === "bouchon") return { diam: `Ø${p.d}`, haut: fmtMm(partCap(p.d).h) };
@@ -2874,7 +2874,7 @@ function diamCard(D, compact) {
       <span class="check">${ICON.check}</span>
       <span class="vis">${svgFoot(D.d, HOME_COLORS[D.d], 200, compact ? 170 : 210, 1.45)}</span>
       <span class="d">Ø${D.d}<small>mm</small></span>
-      <span class="meta"><b>${esc(cap1(tips))}</b><br>${esc(cap.name)}${cap.tbc ? " (à confirmer)" : ""}<br>${D.bi ? "Monocolore, bicolore ou jalon" : "Monocolore ou jalon"}</span>
+      <span class="meta"><b>${esc(cap1(tips))}</b><br>${esc(cap.name)}<br>${D.bi ? "Monocolore, bicolore ou jalon" : "Monocolore ou jalon"}</span>
       ${compact ? "" : `<span class="go">Configurer${ICON.arrow}</span>`}</button>`;
 }
 let lineupDone = false;
@@ -3449,7 +3449,7 @@ function renderAcc() {
       <div><b>Ø10 mm</b><span>tige pleine</span></div><div><b>Ø12 mm</b><span>gaine blanche</span></div>
       <div><b>Ø15 mm</b><span>gaine ${gf}</span></div><div><b>${fmtInt(A.H)} mm</b><span>hauteur totale</span></div>
     </div>
-    <div class="rule">${ICON.info}<span>Usage : support de filets et accroche de banderole. La tête se frappe pour enfoncer le piquet, puis se clipse sur la gaine. Longueurs de chaque composant et référence : à confirmer.</span></div>
+    <div class="rule">${ICON.info}<span>Usage : support de filets et accroche de banderole. La tête se frappe pour enfoncer le piquet, puis se clipse sur la gaine.</span></div>
     ${accQtyBlock(ad, editing)}`;
   $("#accStage").innerHTML = svgFilet({ W: 320, H: 540, labels: true, cotes: true, kx: 4.4, title: `${A.name}, gaine ${gf}`, gaine: g });
 }
@@ -4500,14 +4500,7 @@ async function buildPdf() {
       fp.drawLine({ start: { x: fx, y: yy - 15 }, end: { x: fx + fW, y: yy - 15 }, thickness: .6, color: C.line });
       yy -= 30;
     });
-    yy -= 6;
-    const note = "Longueurs de chaque composant et référence : à confirmer. Hauteur totale assemblée : 1 530 mm.";
-    const nl = wrap(note, F.r, 8.4, fW - 24, 2), nh = 22 + nl.length * 10.5;
-    svg(fp, rr(fx, yy - nh + 8, fW, nh, 7), { color: C.mist });
-    fp.drawRectangle({ x: fx, y: yy - nh + 8, width: 3, height: nh, color: C.blue });
-    txt(fp, "À confirmer", fx + 12, yy - 6, { font: F.bi, size: 8.6, color: C.blue });
-    nl.forEach((sx, k) => txt(fp, sx, fx + 12, yy - 18 - k * 10.5, { size: 8.4, color: C.navy }));
-    yy -= nh + 26;
+    yy -= 20;
     qtyObs(fp, l, fx, fW, yy, bottom);
   }
   L.forEach((l, i) => {
