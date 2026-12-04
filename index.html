@@ -697,6 +697,17 @@ table.recap{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
 .sum-sign{background:#fff;border:1.5px solid var(--sky);border-radius:12px;padding:16px 20px}
 .sum-sign p{margin:0 0 12px;color:var(--muted);font-size:13px}
 .sum-sign .ln{border-bottom:1.5px solid var(--sky);height:30px;font-size:13px;color:var(--navy);display:flex;align-items:flex-end;padding-bottom:3px}
+.sg-date{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--navy);font-weight:600;margin-bottom:12px}
+.sg-date input{flex:1;min-width:0;font:inherit;font-weight:500;color:var(--navy);border:1.5px solid var(--sky);border-radius:8px;padding:7px 10px;background:#fff}
+.sg-date input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,79,176,.15)}
+.sg-lab{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--navy);font-weight:600;margin-bottom:6px}
+.sg-clear{border:0;background:none;color:var(--blue);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 2px}
+.sg-clear:hover{text-decoration:underline}
+.sg-pad{position:relative;height:150px;border:1.5px dashed var(--sky);border-radius:10px;background:#fbfdff}
+.sg-pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:10px}
+.sg-pad .sg-hint{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none}
+.sg-pad::before{content:"";position:absolute;left:16px;right:16px;bottom:38px;border-bottom:1px solid var(--sky);pointer-events:none}
+.sg-pad.signed .sg-hint{display:none}
 .comment{margin:6px 32px 0;background:var(--mist);border-left:4px solid var(--blue);border-radius:0 10px 10px 0;padding:12px 16px;color:var(--navy);white-space:pre-line;font-size:14px}
 .comment b{display:block;font-style:italic;color:var(--blue);margin-bottom:2px}
 .review-bar{position:sticky;bottom:0;z-index:20;margin-top:22px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 -8px 30px rgba(2,39,89,.06)}
@@ -2451,7 +2462,7 @@ function describe(c) {
   if (g.bottom === "tip") specs.push(`${g.tip.name}${g.tip.id === "gf" ? " avec tube support" : ""}, goupillée (${fmtMm(g.tip.exposed)} hors tube)`);
   else if (g.bottom === "biseau") specs.push("Pied coupé en biseau à 45°");
   else if (g.bottom === "nu") specs.push("Pied sans rien : tube coupé droit, ni pointe ni bouchon");
-  else specs.push(`Sans pointe : ${lc(g.cap.name)} en pied, ${g.cap.fix}`);
+  else specs.push(`Bouchon en pied : ${lc(g.cap.name)}, ${g.cap.fix}`);
   if (!L) specs.push(`${g.cap.name} en tête, ${g.cap.fix}`);
   specs.push(c.band ? `Bande rétro-réfléchissante H${NB}${c.band}${NB}mm` : "Sans bande rétro-réfléchissante");
   if (g.star) specs.push("Étoile anti-glisse enfilée sur le tube");
@@ -2465,7 +2476,7 @@ function specLine(c) {
   if (g.mode === "bi") parts.push(`haut ${colorName(c.c1)} ${fmtNum(g.Ltop)} + bas ${colorName(c.c2)} ${fmtNum(g.Lbot)} mm`);
   else if (g.mode === "jalon") parts.push(`jalon ${g.jn} x ${g.jl} mm ${colorName(c.c2)} sur ${colorName(c.c1)}`);
   else parts.push(`tube ${fmtNum(g.Ltubes)} mm`);
-  parts.push(g.bottom === "tip" ? lc(g.tip.short) : g.bottom === "biseau" ? "biseau 45°" : g.bottom === "nu" ? "pied sans rien" : "sans pointe");
+  parts.push(g.bottom === "tip" ? lc(g.tip.short) : g.bottom === "biseau" ? "biseau 45°" : g.bottom === "nu" ? "pied sans rien" : "bouchon en pied");
   parts.push(c.band ? `bande ${c.band} mm` : "sans bande");
   if (c.star) parts.push("étoile anti-glisse");
   return parts.join(", ").replace(/ /g, " ");
@@ -2714,7 +2725,7 @@ const freshAcc = (acc = "filet") => ({ acc, part: defaultPart(acc), gaine: "jaun
 const freshLuc = () => ({ led: "rouge", cold: 0, mount: "piquet", editId: null, q: 1, obs: "" });
 function freshState() {
   return { orderNo: genOrderNo(), createdAt: new Date().toISOString(), lines: [], draft: freshDraft(), sdraft: freshSign(), adraft: freshAcc(), ldraft: freshLuc(),
-    client: { facPays: "France", livPays: "France", livSame: true }, generatedAt: null, sentAt: null, queuedAt: null, rev: 0 };
+    client: { facPays: "France", livPays: "France", livSame: true }, generatedAt: null, sentAt: null, queuedAt: null, rev: 0, sign: { date: "", img: null } };
 }
 function loadState() {
   try {
@@ -2735,6 +2746,8 @@ function loadState() {
       if (!ACC[st.adraft.acc]) st.adraft.acc = "filet";
       st.adraft.part = isPartId(st.adraft.acc) ? cleanPart(st.adraft.acc, st.adraft.part) : null;
       st.adraft.gaine = cleanGaine(st.adraft.gaine);
+      const sg = s.sign && typeof s.sign === "object" ? s.sign : {};
+      st.sign = { date: /^\d{4}-\d{2}-\d{2}$/.test(sg.date || "") ? sg.date : "", img: typeof sg.img === "string" && sg.img.startsWith("data:image/png") ? sg.img : null };
       if (st.ldraft.editId && !st.lines.some(l => l.id === st.ldraft.editId)) st.ldraft.editId = null;
       return st;
     }
@@ -2940,7 +2953,7 @@ const WS = [
   { n: 1, t: "Diamètre", val: c => c.d ? (c.luc ? `Ø25 + Lucioled` : `Ø${c.d}`) : "" },
   { n: 2, t: "Longueur", val: c => Number.isInteger(c.H) ? fmtMm(c.H) : "" },
   { n: 3, t: "Style", val: c => !c.mode ? "" : c.mode === "mono" ? (c.c1 ? COLORS[c.c1].name : "Monocolore") : (c.c1 && c.c2 ? `${COLORS[c.c1].name} / ${COLORS[c.c2].name}` : MODE_NAME[c.mode]) },
-  { n: 4, t: "Pied", val: c => c.tip === "none" ? "Sans pointe" : c.tip === "biseau" ? "Biseau 45°" : c.tip === "nu" ? "Sans rien" : c.tip && TIPS[c.tip] ? TIPS[c.tip].short : "" },
+  { n: 4, t: "Pied", val: c => c.tip === "none" ? "Bouchon" : c.tip === "biseau" ? "Biseau 45°" : c.tip === "nu" ? "Sans rien" : c.tip && TIPS[c.tip] ? TIPS[c.tip].short : "" },
   { n: 5, t: "Options", val: c => BANDS.includes(c.band) ? cap1([c.band ? `bande ${c.band}${NB}mm` : "sans bande", c.star ? "étoile" : ""].filter(Boolean).join(", ")) : "" },
   { n: 6, t: "Validation", val: () => "" }
 ];
@@ -3122,7 +3135,7 @@ function ws4(c) {
     if (TIPS[id]) { const t = TIPS[id]; return card(id, t.name, `${t.use}. Dépasse de ${fmtMm(t.exposed)}, goupillée.`, t.exposed); }
     if (id === "biseau") return card(id, "Coupe biseau 45°", "Tube coupé à 45° en pied, sans pointe ni bouchon.", 0);
     if (id === "nu") return card(id, "Sans rien", "Tube coupé droit en pied, ni pointe ni bouchon.", 0);
-    return card(id, "Sans pointe", `${cap.name} en pied, ${cap.fix}. Pour fourreau ou socle.`, 0);
+    return card(id, "Bouchon", `${cap.name} en pied, ${cap.fix}. Pour fourreau ou socle.`, 0);
   });
   return `<div class="tip-grid" role="group" aria-label="Pieds compatibles Ø${c.d}">${cards.join("")}</div>
     <div class="rule">${ICON.info}<span>${DIAM[c.d].tips.length ? `Pointes compatibles avec le tube Ø${c.d}, vérifiées sur les cotes d'emboîtement des fiches techniques.` : `Pas de pointe en Ø${c.d}.`}${DIAM[c.d].bevel ? " Le biseau 45° et le pied sans rien sont proposés en Ø50 et Ø60." : ""}</span></div>`;
@@ -3705,6 +3718,42 @@ function pcsDetail(T) {
   return parts.length > 1 ? ` (${parts.join(", ")})` : "";
 }
 function brandHtml() { return `<span class="brand"><img src="${LOGO}" alt="Négoplast"></span>`; }
+/* ---------- Bon pour accord : date et signature tactile ---------- */
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const signDateISO = () => (state.sign && state.sign.date) || todayISO();
+const signDateFr = () => signDateISO().split("-").reverse().join("/");
+function initSignPad() {
+  const cv = $("#signPad"); if (!cv) return;
+  const pad = cv.parentNode, ctx = cv.getContext("2d"), INK = "#0B2A55";
+  if (!state.sign) state.sign = { date: "", img: null };
+  if (!state.sign.date) { state.sign.date = todayISO(); save(); }
+  let drawing = false, last = null, moved = false;
+  const fit = () => {
+    const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    if (!r.width) return;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 2.3;
+    if (state.sign.img) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, r.width, r.height); im.src = state.sign.img; }
+  };
+  fit();
+  if (cv._ro) cv._ro.disconnect();
+  if (window.ResizeObserver) { let w0 = cv.getBoundingClientRect().width; cv._ro = new ResizeObserver(() => { const w = cv.getBoundingClientRect().width; if (Math.abs(w - w0) > 1) { w0 = w; fit(); } }); cv._ro.observe(cv); }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", e => {
+    if (e.button > 0) return; e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+    drawing = true; moved = false; last = pos(e);
+    ctx.beginPath(); ctx.arc(last[0], last[1], 1.15, 0, Math.PI * 2); ctx.fill(); pad.classList.add("signed");
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!drawing) return; e.preventDefault();
+    for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) { const p = pos(ev); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; moved = true; }
+  });
+  const end = () => { if (!drawing) return; drawing = false; state.sign.img = cv.toDataURL("image/png"); save(); };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("lostpointercapture", end);
+  $("#signClear").onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); state.sign.img = null; pad.classList.remove("signed"); save(); };
+  $("#signDate").onchange = e => { state.sign.date = /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? e.target.value : todayISO(); e.target.value = state.sign.date; save(); };
+}
 function renderReview() {
   const L = state.lines, T = totals(), B = blockData(), c = state.client;
   const blk = (title, rows) => `<div class="block"><h3>${title}</h3>${rows.map(r => `<div class="${r.m ? "mut" : ""}">${r.b ? `<b>${esc(r.t)}</b>` : esc(r.t)}</div>`).join("")}</div>`;
@@ -3740,11 +3789,15 @@ function renderReview() {
         ${T.luc ? `<div><dd>${fmtInt(T.luc)}</dd><dt>Lucioled</dt></div>` : ""}
         <div><dd>${fmtInt(T.refs)}</dd><dt>${T.refs > 1 ? "articles" : "article"}</dt></div>
         ${T.mlD.map(x => `<div><dd>${fmtM(x.ml)}</dd><dt>de tube Ø${x.d}</dt></div>`).join("")}</dl></div>
-      <div class="sum-sign"><h3>Bon pour accord</h3><p>Date, signature et cachet du client</p><div class="ln">Date :</div><div class="ln">Signature :</div></div>
+      <div class="sum-sign"><h3>Bon pour accord</h3><p>Date et signature du client</p>
+        <label class="sg-date"><span>Date</span><input type="date" id="signDate" value="${esc(signDateISO())}"></label>
+        <div class="sg-lab"><span>Signature</span><button type="button" class="sg-clear" id="signClear">Effacer</button></div>
+        <div class="sg-pad${state.sign && state.sign.img ? " signed" : ""}"><canvas id="signPad" aria-label="Zone de signature"></canvas><span class="sg-hint">Signez ici avec le doigt, un stylet, la souris ou le pavé tactile</span></div></div>
     </div>
     ${ridgeSvg("sheet-swoosh", 520, 70)}
   </article>`;
   $("#confirmChk").checked = false;
+  initSignPad();
   setGenButton(); renderSuccess();
 }
 
@@ -4238,7 +4291,8 @@ async function buildPdf() {
   const oneLine = comment && !comment.includes("\n") && tw(comment, F.r, 8.2) <= W - 2 * M - 28 - cLabW;
   const cLines = comment ? (oneLine ? [comment] : wrap(comment, F.r, 8.2, W - 2 * M - 24, 5)) : [];
   const cH = comment ? (oneLine ? 22 : 22 + cLines.length * 10 + 6) : 0;
-  const SUMH = Math.max(82, 66 + T.mlD.length * 15);
+  const SIG = state.sign && state.sign.img ? await doc.embedPng(state.sign.img) : null;
+  const SUMH = Math.max(SIG ? 112 : 92, 66 + T.mlD.length * 15);
   if (y - 10 - ((comment ? cH + 8 : 0) + SUMH) < BOTTOM_SUM) { page = newPage(); y = headNext(page) - 4; } else y -= 10;
   if (comment) {
     svg(page, rr(M, y - cH, W - 2 * M, cH, 7), { color: C.mist });
@@ -4270,11 +4324,15 @@ async function buildPdf() {
   });
   svg(page, rr(xC, yb, wC, SUMH, 8), { color: C.white, borderColor: C.sky, borderWidth: 1.1 });
   txt(page, "Bon pour accord", xC + 14, y - 16, { font: F.bi, size: 9.6, color: C.blue });
-  txt(page, "Date, signature et cachet du client", xC + 14, y - 28, { size: 7.4, color: C.muted });
-  [["Date :", 48], ["Signature :", 72]].forEach(([lab, dy]) => {
-    txt(page, lab, xC + 14, y - dy, { size: 8.2, color: C.navy });
-    page.drawLine({ start: { x: xC + 14, y: y - dy - 4 }, end: { x: xC + wC - 14, y: y - dy - 4 }, thickness: 0.9, color: C.sky });
-  });
+  txt(page, "Date et signature du client", xC + 14, y - 28, { size: 7.4, color: C.muted });
+  txt(page, "Date :", xC + 14, y - 46, { size: 8.2, color: C.navy });
+  txt(page, signDateFr(), xC + 66, y - 46, { font: F.b, size: 9, color: C.navy });
+  page.drawLine({ start: { x: xC + 14, y: y - 50 }, end: { x: xC + wC - 14, y: y - 50 }, thickness: 0.9, color: C.sky });
+  txt(page, "Signature :", xC + 14, y - 64, { size: 8.2, color: C.navy });
+  if (SIG) {
+    const bx = xC + 66, bw = xC + wC - 12 - bx, bTop = y - 54, bBot = yb + 6, bh = bTop - bBot, sc = Math.min(bw / SIG.width, bh / SIG.height);
+    page.drawImage(SIG, { x: bx + (bw - SIG.width * sc) / 2, y: bBot + (bh - SIG.height * sc) / 2, width: SIG.width * sc, height: SIG.height * sc });
+  } else page.drawLine({ start: { x: xC + 14, y: yb + 12 }, end: { x: xC + wC - 14, y: yb + 12 }, thickness: 0.9, color: C.sky });
 
   // ---- Fiches de fabrication : une page par piquet, comme le dernier écran de l'appli
   const greyLine = col(141, 160, 189);
@@ -4543,7 +4601,7 @@ async function buildPdf() {
     // calcul des longueurs
     yy -= 6;
     const ex = g.tip ? fmtNum(g.tip.exposed) : "0";
-    const base = g.tip ? `${fmtInt(g.H)} (total) - ${ex} (pointe) = ${fmtMm(g.Ltubes)} de tube` : `${g.bottom === "biseau" ? "Coupe biseau" : g.bottom === "nu" ? "Pied sans rien" : "Sans pointe"} : tube = longueur totale, ${fmtMm(g.Ltubes)}`;
+    const base = g.tip ? `${fmtInt(g.H)} (total) - ${ex} (pointe) = ${fmtMm(g.Ltubes)} de tube` : `${g.bottom === "biseau" ? "Coupe biseau" : g.bottom === "nu" ? "Pied sans rien" : "Bouchon en pied"} : tube = longueur totale, ${fmtMm(g.Ltubes)}`;
     const calc = g.bi ? `${fmtInt(g.H)} (total) - ${fmtInt(g.Ltop)} (tube haut) - ${ex} (pointe) = ${fmtMm(g.Lbot)} (tube bas)`
       : g.jalon ? `${base}, dont ${2 * g.jn} bandes de ${fmtNum(g.jl)} mm (${fmtMm(2 * g.jn * g.jl)}) et ${fmtMm(g.Lbot)} en bas` : base;
     const cl = wrap(calc, F.r, 8.4, fW - 24, 2), chH = 22 + cl.length * 10.5;
