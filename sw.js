@@ -1,7 +1,7 @@
 /* Négoplast International · Configurateur de piquets — fonctionnement hors ligne
    - garde l'application en mémoire sur la tablette (elle s'ouvre sans réseau) ;
    - envoie les commandes en attente dès que le réseau revient (Android : même appli fermée). */
-const VERSION = "np-20261214-0821-52ca85";
+const VERSION = "np-20261214-0828-9f91bf";
 const FONTS = "np-fonts-1";
 const CORE = ["./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
