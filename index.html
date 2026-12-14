@@ -1272,7 +1272,8 @@ const COLORS = {
   prisme:  { name: "Prismatique rouge", short: "Prismatique", base: "#FF4F45", dark: "#C21B14", light: "#FFD0C9", prism: true, topOnly: true, use: "Effet réfléchissant" }
 };
 Object.keys(COLORS).forEach(k => COLORS[k].key = k);
-const COLOR_ORDER = ["orange", "bleu", "rouge", "jaune", "noir", "ciel", "violet", "magenta", "vert"];
+/* ordre du prisme à partir de l'orange, puis le noir */
+const COLOR_ORDER = ["orange", "jaune", "vert", "ciel", "bleu", "violet", "magenta", "rouge", "noir"];
 
 /* Bouchons à cran (Ø25, Ø30, Ø35) : cloués. Capuchons (Ø50, Ø60) : collés. Le Ø25 n'avait pas de fiche : cotes déduites des Ø30 / Ø35. */
 const CAPS = {
@@ -1850,9 +1851,10 @@ const ACC_COL = {
 /* Couleurs au choix pour la gaine du piquet support filets (jaune par défaut) et la tête à frapper (orange par défaut).
    fem : accord avec « gaine » et « tête ». */
 const ACC_PAL = (() => {
-  const src = { jaune: ["Jaune", "jaune", ACC_COL.jaune], fluo: ["Jaune fluo", "jaune fluo", COLORS.jaune], orange: ["Orange", "orange", ACC_COL.orange],
-    rouge: ["Rouge", "rouge", COLORS.rouge], bleu: ["Bleu", "bleue", COLORS.bleu], ciel: ["Bleu ciel", "bleu ciel", COLORS.ciel], vert: ["Vert", "verte", COLORS.vert],
-    violet: ["Violet", "violette", COLORS.violet], magenta: ["Magenta", "magenta", COLORS.magenta], noir: ["Noir", "noire", COLORS.noir], blanc: ["Blanc", "blanche", ACC_COL.blanc] };
+  /* ordre du prisme à partir de l'orange, puis noir et blanc */
+  const src = { orange: ["Orange", "orange", ACC_COL.orange], jaune: ["Jaune", "jaune", ACC_COL.jaune], fluo: ["Jaune fluo", "jaune fluo", COLORS.jaune], vert: ["Vert", "verte", COLORS.vert],
+    ciel: ["Bleu ciel", "bleu ciel", COLORS.ciel], bleu: ["Bleu", "bleue", COLORS.bleu], violet: ["Violet", "violette", COLORS.violet], magenta: ["Magenta", "magenta", COLORS.magenta],
+    rouge: ["Rouge", "rouge", COLORS.rouge], noir: ["Noir", "noire", COLORS.noir], blanc: ["Blanc", "blanche", ACC_COL.blanc] };
   return Object.fromEntries(Object.entries(src).map(([k, [name, fem, c]]) => [k, { key: "ap-" + k, name, fem, base: c.base, dark: c.dark, light: c.light }]));
 })();
 const ACC_PAL_ORDER = Object.keys(ACC_PAL);
@@ -1959,7 +1961,7 @@ const LUC = {
     orange: { name: "Orange", fem: "orange", glow: "#FF8A18", edge: "#C25306", note: true },
     bleu:   { name: "Bleu", fem: "bleue",   glow: "#2E7CFF", edge: "#0E3FB0" }
   },
-  order: ["blanc", "rouge", "vert", "orange", "bleu"],
+  order: ["orange", "vert", "bleu", "rouge", "blanc"],
   batt: {
     std: { name: "Accu standard", short: "standard", spec: "Ni-MH AA 2 500 mAh, tenue jusqu'à −20 °C" },
     cold: { name: "Option grand froid", short: "grand froid", spec: "Accu 1 100 mAh, tenue jusqu'à −40 °C" }
@@ -2872,7 +2874,7 @@ function updateSteps() {
 }
 
 /* ================= Accueil ================= */
-const HOME_COLORS = { 25: "orange", 30: "bleu", 35: "rouge", 50: "jaune", 60: "vert" };
+const HOME_COLORS = { 25: "orange", 30: "jaune", 35: "vert", 50: "bleu", 60: "violet" };
 function diamCard(D, compact) {
   const sel = CF().d === D.d;
   if (D.soon) return `<button type="button" class="diam-card" disabled aria-label="Ø${D.d}, bientôt disponible">
