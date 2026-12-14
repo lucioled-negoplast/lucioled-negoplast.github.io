@@ -930,7 +930,7 @@ table.recap{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
             <div><dt>Accu</dt><dd>Ni-MH AA 2 500 mAh, sans lithium</dd></div>
             <div><dt>Grand froid</dt><dd>Option −40 °C</dd></div>
             <div><dt>LED</dt><dd>100 000 h</dd></div>
-            <div><dt>Recharge</dt><dd>Env. 8 h de soleil</dd></div>
+            <div><dt>Recharge</dt><dd>1 h de soleil = 20 h de restitution d'énergie</dd></div>
             <div><dt>Réparable</dt><dd>Accu, LED, tube, bouchon</dd></div>
             <div><dt>Fabrication</dt><dd>France, Jassans-Riottier (01)</dd></div>
           </dl>
@@ -1980,7 +1980,7 @@ const LUC = {
     cold: { name: "Option grand froid", short: "grand froid", spec: "Accu 1 100 mAh, tenue jusqu'à −40 °C" }
   },
   specs: [["Accumulateur", "Ni-MH AA 2 500 mAh, sans lithium"], ["Option grand froid", "Accu 1 100 mAh, tenue −40 °C"], ["Panneau solaire", "0,55 W crête"],
-    ["Recharge", "Environ 8 h de soleil"], ["Cycles de charge", "Jusqu'à 1 000"], ["Durée de vie de la LED", "100 000 h"],
+    ["Recharge", "1 h de soleil = 20 h de restitution d'énergie"], ["Cycles de charge", "Jusqu'à 1 000"], ["Durée de vie de la LED", "100 000 h"],
     ["Déclenchement", "Crépusculaire, automatique"], ["Hauteur totale", "383 mm"], ["Pièces remplaçables", "Accu, LED, tube, bouchon"], ["Fabrication", "France, Jassans-Riottier (01)"]]
 };
 Object.keys(LUC.colors).forEach(k => LUC.colors[k].key = k);
@@ -3394,7 +3394,7 @@ function renderLucPreview() {
   const stk = ld.mount === "piquet" && !ld.editId ? svgStake({ d: 25, H: 1200, mode: "mono", c1: "noir", tip: "pf", band: 0, luc: ld.led }, { W: 110, H: 440, fit: true, ground: true, groundLine: false, kx: 3.2, topM: 10, botM: 12 }) : "";
   $("#lucStage").innerHTML = `<div class="ls"><div>${mod}<span>Module, 383 mm</span></div>${stk ? `<div>${stk}<span>Sur piquet Ø25</span></div>` : ""}</div>`;
   $("#lucSum").innerHTML = [["Couleur", esc(L.name)], ["Accu", ld.cold ? "Grand froid, 1 100 mAh, −40 °C" : "Standard, Ni-MH 2 500 mAh, −20 °C"], ["Montage", ld.mount === "piquet" && !ld.editId ? "Sur piquet Ø25, sans bouchon" : "Module seul, pour piquet Ø25"],
-    ["Allumage", "Automatique à la nuit"], ["Recharge", "Solaire, env. 8 h de soleil"], ["LED", "100 000 h"], ["Fabrication", "France, Jassans-Riottier (01)"]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    ["Allumage", "Automatique à la nuit"], ["Recharge", "1 h de soleil = 20 h de restitution d'énergie"], ["LED", "100 000 h"], ["Fabrication", "France, Jassans-Riottier (01)"]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 }
 function setLucQty(v) {
   const d = LD(); d.q = Math.max(1, Math.min(99999, Math.floor(v) || 1)); save();
