@@ -1259,14 +1259,14 @@ const MIN_TUBE = 150;            // longueur minimale d'un tube
 
 const COLORS = {
   orange:  { name: "Orange",     base: "#F27B1E", dark: "#A3460A", light: "#FFC690" },
-  bleu:    { name: "Bleu",       base: "#1F56C8", dark: "#0A2A72", light: "#86ABF6" },
-  rouge:   { name: "Rouge",      base: "#D9261F", dark: "#850F0B", light: "#FF968C" },
+  bleu:    { name: "Bleu", fem: "bleue",       base: "#1F56C8", dark: "#0A2A72", light: "#86ABF6" },
+  rouge:   { name: "Rouge", fem: "rouge",      base: "#D9261F", dark: "#850F0B", light: "#FF968C" },
   jaune:   { name: "Jaune fluo", base: "#D9EF25", dark: "#869600", light: "#FBFFC0" },
   noir:    { name: "Noir",       base: "#2B2D32", dark: "#08090B", light: "#80858E" },
   ciel:    { name: "Bleu ciel",  base: "#5CB8EE", dark: "#1C6AA0", light: "#CBEDFF" },
   violet:  { name: "Violet",     base: "#7A3EB5", dark: "#3C186C", light: "#C9A2F2", use: "Luge" },
   magenta: { name: "Magenta",    base: "#E3178C", dark: "#86064F", light: "#FF9BD3", use: "Raquettes" },
-  vert:    { name: "Vert",       base: "#2A9B47", dark: "#0D5520", light: "#93E4A8" },
+  vert:    { name: "Vert", fem: "verte",       base: "#2A9B47", dark: "#0D5520", light: "#93E4A8" },
   /* Tube prismatique : translucide, nervuré à l'intérieur, renvoie la lumière comme un tube réfléchissant.
      Uniquement en tube du haut des piquets bicolores. */
   prisme:  { name: "Prismatique rouge", short: "Prismatique", base: "#FF4F45", dark: "#C21B14", light: "#FFD0C9", prism: true, topOnly: true, use: "Effet réfléchissant" }
@@ -1308,6 +1308,19 @@ const DIAMS = [
 ];
 const DIAM = Object.fromEntries(DIAMS.map(x => [x.d, x]));
 const BANDS = [0, 50, 150];
+/* Films rétro-réfléchissants adhésifs (bandes en tête de piquet et stickers) : ordre du prisme, blanc à la fin.
+   bg : fond, hi : facettes, st : contour des facettes, dot : reflet. Couleurs relevées sur les échantillons. */
+const BAND_COLORS = {
+  rouge: { name: "Rouge", fem: "rouge", ref: "ULS red P805ENFV", bg: "#B71A10", hi: "#D9372A", st: "#8E1003", dot: "#F0675B" },
+  dore:  { name: "Jaune doré", fem: "jaune doré", ref: "ULS yellow P804ENGV", bg: "#C28C0E", hi: "#EBB531", st: "#8A6205", dot: "#FFD45C" },
+  vif:   { name: "Jaune vif", fem: "jaune vif", ref: "CS 504", bg: "#D6B219", hi: "#F0CF38", st: "#A68A0E", dot: "#FFE772" },
+  vert:  { name: "Vert", fem: "verte", ref: "CS 518", bg: "#1D6E54", hi: "#2E8A6C", st: "#125440", dot: "#5DB394" },
+  bleu:  { name: "Bleu", fem: "bleue", ref: "ULS blue P806ENFV", bg: "#163FAE", hi: "#2756CF", st: "#0D369E", dot: "#5B86EC" },
+  blanc: { name: "Blanc", fem: "blanche", ref: "", bg: "#d3dae2", hi: "#f8fafc", st: "#97a2ae", dot: "#ffffff" }
+};
+const BAND_ORDER = Object.keys(BAND_COLORS);
+const bandColor = k => BAND_COLORS[k] ? k : "blanc";
+const bandPattern = (C, t, k, x, y) => { const b = BAND_COLORS[bandColor(k)]; return C.raw(`prism${k}${String(t).replace(".", "_")}`, `<pattern id="__ID__" patternUnits="userSpaceOnUse" width="${t}" height="${t}" x="${x}" y="${y}"><rect width="${t}" height="${t}" fill="${b.bg}"/><path d="M${t / 2} 0L${t} ${t / 2}L${t / 2} ${t}L0 ${t / 2}Z" fill="${b.hi}" stroke="${b.st}" stroke-width="${f2(t * .08)}"/><circle cx="${t / 2}" cy="${t / 2}" r="${f2(t * .13)}" fill="${b.dot}"/></pattern>`); };
 const LENGTH_PRESETS = [1000, 1200, 1500, 1700, 2000, 2500, 2900, 3000];
 const TOP_PRESETS = [300, 500, 800];
 const JALON_LENS = [200, 300, 500];
@@ -1352,7 +1365,7 @@ function geom(cfg) {
     d: cfg.d, r: cfg.d / 2, cap, tip, bottom, exposed, H: cfg.H, mode, bi: mode === "bi", jalon: mode === "jalon",
     stickersMode: D.jalon === "stickers", jl, jn, Ltubes, Ltop, Lbot, c1, c2, segments, stickers, seams, seamKind,
     seam: seams.length ? seams[0] : null,
-    band: cfg.band ? { y0: BAND_OFF, y1: BAND_OFF + cfg.band, h: cfg.band } : null,
+    band: cfg.band ? { y0: BAND_OFF, y1: BAND_OFF + cfg.band, h: cfg.band, c: bandColor(cfg.bc) } : null,
     star: st ? { ...st, pos, y: r1(Ltubes - (pos - exposed)) } : null,
     luc: cfg.luc && cfg.d === 25 && LUC.colors[cfg.luc] ? { ...LUC.colors[cfg.luc], key: cfg.luc, cold: !!cfg.lucCold } : null,
     openTop: false
@@ -1436,7 +1449,7 @@ function drawStake(C, g, P) {
   });
   if (g.band) {
     const b0 = m(g.band.y0), b1 = m(g.band.y1), t = f2(Math.min(7, mn(R * .34, 2.2)));
-    const pid = C.raw("prism" + String(t).replace(".", "_"), `<pattern id="__ID__" patternUnits="userSpaceOnUse" width="${t}" height="${t}" x="${f2(cx - R)}" y="${f2(b0)}"><rect width="${t}" height="${t}" fill="#d3dae2"/><path d="M${t / 2} 0L${t} ${t / 2}L${t / 2} ${t}L0 ${t / 2}Z" fill="#f8fafc" stroke="#97a2ae" stroke-width="${f2(t * .08)}"/><circle cx="${t / 2}" cy="${t / 2}" r="${f2(t * .13)}" fill="#fff"/></pattern>`);
+    const pid = bandPattern(C, t, g.band.c, f2(cx - R), f2(b0));
     const ov = C.lin("bandov", [[0, "#1d2530", .62], [.14, "#1d2530", .22], [.36, "#ffffff", 0], [.455, "#ffffff", .62], [.53, "#ffffff", 0], [.78, "#1d2530", .2], [1, "#1d2530", .66]]);
     body += rect(b0, b1, `url(#${pid})`) + rect(b0, b1, ov);
     const lw = mn(.35 * kd, .5);
@@ -2466,7 +2479,7 @@ function describe(c) {
   else if (g.bottom === "nu") specs.push("Pied sans rien : tube coupé droit, ni pointe ni bouchon");
   else specs.push(`Bouchon en pied : ${lc(g.cap.name)}, ${g.cap.fix}`);
   if (!L) specs.push(`${g.cap.name} en tête, ${g.cap.fix}`);
-  specs.push(c.band ? `Bande rétro-réfléchissante H${NB}${c.band}${NB}mm` : "Sans bande rétro-réfléchissante");
+  specs.push(c.band ? `Bande rétro-réfléchissante ${BAND_COLORS[bandColor(c.bc)].fem} H${NB}${c.band}${NB}mm${BAND_COLORS[bandColor(c.bc)].ref ? ` (${BAND_COLORS[bandColor(c.bc)].ref})` : ""}` : "Sans bande rétro-réfléchissante");
   if (g.star) specs.push("Étoile anti-glisse enfilée sur le tube");
   if (g.mode === "bi") specs.push("Tubes agrafés sur entretoise");
   if (g.mode === "jalon" && !g.stickersMode) specs.push("Tubes emboîtés sur entretoise continue");
@@ -2479,7 +2492,7 @@ function specLine(c) {
   else if (g.mode === "jalon") parts.push(`jalon ${g.jn} x ${g.jl} mm ${colorName(c.c2)} sur ${colorName(c.c1)}`);
   else parts.push(`tube ${fmtNum(g.Ltubes)} mm`);
   parts.push(g.bottom === "tip" ? lc(g.tip.short) : g.bottom === "biseau" ? "biseau 45°" : g.bottom === "nu" ? "pied sans rien" : "bouchon en pied");
-  parts.push(c.band ? `bande ${c.band} mm` : "sans bande");
+  parts.push(c.band ? `bande ${BAND_COLORS[bandColor(c.bc)].fem} ${c.band} mm` : "sans bande");
   if (c.star) parts.push("étoile anti-glisse");
   return parts.join(", ").replace(/ /g, " ");
 }
@@ -2501,6 +2514,7 @@ function previewCfg(c) {
     if (tl - 2 * p.jn * p.jl < MIN_TUBE) p.mode = "mono";
   }
   p.band = BANDS.includes(c.band) && bandFits(p, c.band) ? c.band : 0;
+  p.bc = bandColor(c.bc);
   p.luc = p.d === 25 && c.luc && LUC.colors[c.luc] ? c.luc : null;
   p.starPos = starAuto(p) || 300;
   p.star = c.star && starAllowed(p.d) && starAuto(p) ? 1 : 0;
@@ -2575,10 +2589,10 @@ function cleanPart(acc, p) {
   if (acc === "sticker") {
     if (!STICKER_H[q.type].includes(+q.h)) q.h = STICKER_H[q.type][q.type === "jalon" ? 1 : 0];
     q.h = +q.h;
-    if (q.type === "jalon") { if (!COLORS[q.color] || COLORS[q.color].topOnly || q.color === "neutre") q.color = "rouge"; } else delete q.color;
+    if (q.type === "jalon") { if (!COLORS[q.color] || COLORS[q.color].topOnly || q.color === "neutre") q.color = "rouge"; delete q.bc; } else { delete q.color; q.bc = bandColor(q.bc); }
   }
   if (acc === "tete" && !ACC_PAL[q.color]) q.color = "orange";
-  const keep = { tete: ["d", "color"], etoile: ["d"], pointe: ["d", "id"], bouchon: ["d"], sticker: q.type === "jalon" ? ["type", "d", "color", "h"] : ["type", "d", "h"] }[acc];
+  const keep = { tete: ["d", "color"], etoile: ["d"], pointe: ["d", "id"], bouchon: ["d"], sticker: q.type === "jalon" ? ["type", "d", "color", "h"] : ["type", "d", "h", "bc"] }[acc];
   return Object.fromEntries(keep.map(k => [k, q[k]]));
 }
 const partCap = d => CAPS[DIAM[d].cap];
@@ -2589,7 +2603,8 @@ function partDescribe(acc, p) {
   if (acc === "pointe") { const t = TIPS[p.id]; return { name: `${t.name} pour Ø${p.d}`, specs: ["Pièce détachée", t.use, `Hauteur ${fmtMm(t.total)}, dont ${fmtMm(t.exposed)} visibles hors du tube`, `Se goupille dans un tube Ø${p.d}`] }; }
   if (acc === "bouchon") { const c = partCap(p.d); return { name: c.type === "cran" ? c.name : `${c.name.replace(" pour Ø60", "")} pour piquet Ø${p.d}`, specs: ["Pièce détachée", c.type === "cran" ? "Bouchon à cran, s'emboîte dans le tube et se cloue" : "Bouchon capuchon, coiffe le tube et se colle", "Noir, pour la tête ou le pied du piquet"] }; }
   if (acc === "sticker" && p.type === "jalon") return { name: `Adhésif jalon ${colorName(p.color)} pour Ø${p.d}`, specs: ["Sticker", `Bande adhésive ${colorName(p.color)}, hauteur ${p.h} mm`, `Fait le tour d'un tube Ø${p.d}`, "Pour créer ou compléter un jalon"] };
-  return { name: `Bande rétro-réfléchissante adhésive pour Ø${p.d}`, specs: ["Sticker", `Hauteur ${p.h} mm`, `Fait le tour d'un tube Ø${p.d}`, "Se pose à 40 mm sous le bouchon"] };
+  const bb = BAND_COLORS[bandColor(p.bc)];
+  return { name: `Bande rétro-réfléchissante adhésive ${bb.fem} pour Ø${p.d}`, specs: ["Sticker", `Couleur : ${lc(bb.name)}${bb.ref ? ` (${bb.ref})` : ""}`, `Hauteur ${p.h} mm`, `Fait le tour d'un tube Ø${p.d}`, "Se pose à 40 mm sous le bouchon"] };
 }
 function partGamme(acc, p) {
   p = cleanPart(acc, p);
@@ -2597,7 +2612,7 @@ function partGamme(acc, p) {
   if (acc === "etoile") return `Étoile anti-glisse Ø${p.d}, PEBD noir, ép. 6 mm, pièce détachée`;
   if (acc === "pointe") return `${TIPS[p.id].name} pour Ø${p.d}, pièce détachée`;
   if (acc === "bouchon") return `${partDescribe(acc, p).name}, noir, pièce détachée`;
-  return p.type === "jalon" ? `Adhésif jalon ${colorName(p.color)} H ${p.h} mm pour Ø${p.d}` : `Bande rétro-réfléchissante adhésive H ${p.h} mm pour Ø${p.d}`;
+  return p.type === "jalon" ? `Adhésif jalon ${colorName(p.color)} H ${p.h} mm pour Ø${p.d}` : `Bande rétro-réfléchissante adhésive ${BAND_COLORS[bandColor(p.bc)].fem} H ${p.h} mm pour Ø${p.d}`;
 }
 function partDims(acc, p) {
   p = cleanPart(acc, p);
@@ -2622,7 +2637,7 @@ function stickerSvg(p, size) {
   let s = `<rect x="${f2(cx - w / 2)}" y="${f2(y0)}" width="${f2(w)}" height="${f2(win * k)}" fill="${tube}"/>`;
   if (p.type === "jalon") s += `<rect x="${f2(cx - w / 2 - 1)}" y="${f2(b0)}" width="${f2(w + 2)}" height="${f2(b1 - b0)}" fill="${C.lin("stk-" + p.color, tubeStops(COLORS[p.color]))}"/>`;
   else {
-    const pid = C.raw("stkp", `<pattern id="__ID__" patternUnits="userSpaceOnUse" width="7" height="7"><rect width="7" height="7" fill="#d3dae2"/><path d="M3.5 0L7 3.5 3.5 7 0 3.5Z" fill="#f8fafc" stroke="#97a2ae" stroke-width=".5"/></pattern>`);
+    const pid = bandPattern(C, 7, p.bc, 0, 0);
     s += `<rect x="${f2(cx - w / 2 - 1)}" y="${f2(b0)}" width="${f2(w + 2)}" height="${f2(b1 - b0)}" fill="url(#${pid})"/><rect x="${f2(cx - w / 2 - 1)}" y="${f2(b0)}" width="${f2(w + 2)}" height="${f2(b1 - b0)}" fill="${C.lin("stkov", [[0, "#1d2530", .55], [.4, "#fff", 0], [.47, "#fff", .6], [.55, "#fff", 0], [1, "#1d2530", .6]])}"/>`;
   }
   s += `<rect x="${f2(cx - w / 2 - 1)}" y="${f2(b0)}" width="${f2(w + 2)}" height="1" fill="#000" opacity=".3"/><rect x="${f2(cx - w / 2 - 1)}" y="${f2(b1 - 1)}" width="${f2(w + 2)}" height="1" fill="#000" opacity=".3"/>`;
@@ -2778,6 +2793,8 @@ function totals() {
 /* ================= Petits visuels ================= */
 const palBg = k => `linear-gradient(90deg,${tubeStops(ACC_PAL[k]).map(([o, c]) => `${c} ${Math.round(o * 100)}%`).join(",")})`;
 const palSwatches = (attr, cur, label) => `<div class="swatches" role="group" aria-label="${label}">${ACC_PAL_ORDER.map(k => `<button type="button" class="sw" ${attr}="${k}" aria-pressed="${cur === k}"><span class="chip" style="background:${palBg(k)}"></span><span class="nm">${esc(ACC_PAL[k].name)}</span></button>`).join("")}</div>`;
+const bandBg = k => { const b = BAND_COLORS[bandColor(k)]; return `repeating-linear-gradient(45deg,${b.bg} 0 4px,${b.hi} 4px 7px)`; };
+const bandSwatches = (attr, cur, label) => `<div class="swatches" role="group" aria-label="${label}">${BAND_ORDER.map(k => `<button type="button" class="sw" ${attr}="${k}" aria-pressed="${bandColor(cur) === k}"><span class="chip" style="background:${bandBg(k)}"></span><span class="nm">${esc(BAND_COLORS[k].name)}</span>${BAND_COLORS[k].ref ? `<span class="use">${esc(BAND_COLORS[k].ref)}</span>` : ""}</button>`).join("")}</div>`;
 const swatchBg = k => (COLORS[k].prism ? "repeating-linear-gradient(90deg,rgba(255,255,255,.42) 0 1.5px,rgba(255,255,255,0) 1.5px 6px)," : "")
   + `linear-gradient(90deg,${tubeStops(COLORS[k]).map(([o, c]) => `${c} ${Math.round(o * 100)}%`).join(",")})`;
 function miniStyle(mode, d) {
@@ -2956,7 +2973,7 @@ const WS = [
   { n: 2, t: "Longueur", val: c => Number.isInteger(c.H) ? fmtMm(c.H) : "" },
   { n: 3, t: "Style", val: c => !c.mode ? "" : c.mode === "mono" ? (c.c1 ? COLORS[c.c1].name : "Monocolore") : (c.c1 && c.c2 ? `${COLORS[c.c1].name} / ${COLORS[c.c2].name}` : MODE_NAME[c.mode]) },
   { n: 4, t: "Pied", val: c => c.tip === "none" ? "Bouchon" : c.tip === "biseau" ? "Biseau 45°" : c.tip === "nu" ? "Sans rien" : c.tip && TIPS[c.tip] ? TIPS[c.tip].short : "" },
-  { n: 5, t: "Options", val: c => BANDS.includes(c.band) ? cap1([c.band ? `bande ${c.band}${NB}mm` : "sans bande", c.star ? "étoile" : ""].filter(Boolean).join(", ")) : "" },
+  { n: 5, t: "Options", val: c => BANDS.includes(c.band) ? cap1([c.band ? `bande ${BAND_COLORS[bandColor(c.bc)].fem} ${c.band}${NB}mm` : "sans bande", c.star ? "étoile" : ""].filter(Boolean).join(", ")) : "" },
   { n: 6, t: "Validation", val: () => "" }
 ];
 const WS_HEAD = {
@@ -3165,6 +3182,7 @@ function ws5(c) {
         <span class="bv">${vis}</span><span><span class="o-t">${b ? `Bande ${b}${NB}mm` : "Sans bande"}</span>
         <span class="o-s">${!ok ? `${why} (min. ${bandMin(b)} mm)` : b ? `Rétro-réfléchissante, hauteur ${b} mm` : "Tube nu en tête"}</span></span></button>`;
     }).join("")}</div>`;
+  if (c.band) h += `<h2 class="block-title">Couleur de la bande <small>film rétro-réfléchissant</small></h2>${bandSwatches("data-bc", c.bc, "Couleur de la bande")}`;
   if (!starAllowed(c.d)) return h;
   const withStar = { ...base, star: 1, starPos: starAuto(base) || 300 };
   const canStar = !!starAuto(base);
@@ -3180,7 +3198,7 @@ function ws6(c, d) {
   const zoom = (k, t, sub) => `<figure class="zoom">${svgDetail(c, k, 170)}<figcaption>${t}<small>${esc(sub)}</small></figcaption></figure>`;
   const mid = g.bi ? zoom("jonction", "Jonction", "Tubes agrafés sur entretoise")
     : g.jalon ? zoom("jonction", g.stickersMode ? "Adhésif jalon" : "Jonction", g.stickersMode ? `Adhésif ${colorName(c.c2)} H ${g.jl} mm` : "Tubes emboîtés sur entretoise")
-    : g.band ? zoom("bande", "Bande", `Rétro-réfléchissante H ${c.band} mm`) : "";
+    : g.band ? zoom("bande", "Bande", `Rétro-réfléchissante ${BAND_COLORS[bandColor(c.bc)].fem}, H ${c.band} mm`) : "";
   const editing = !!d.editId;
   const asm = [g.luc ? `<span>${ICON.star}Lucioled emboîtée, sans bouchon</span>` : `<span>${g.cap.fix === "collé" ? ICON.glue : ICON.nail}Bouchon ${g.cap.fix}</span>`,
     g.bottom === "tip" ? `<span>${ICON.pin}Pointe goupillée</span>` : g.bottom === "biseau" ? `<span>${ICON.ruler}Coupe biseau 45°</span>` : g.bottom === "nu" ? `<span>${ICON.ruler}Pied sans rien</span>` : `<span>${g.cap.fix === "collé" ? ICON.glue : ICON.nail}Bouchon de pied ${g.cap.fix}</span>`,
@@ -3235,7 +3253,7 @@ function renderPreview() {
     ["Longueur totale", Number.isInteger(c.H) ? `<dd>${fmtMm(c.H)}</dd>` : todo],
     ["Style", style ? `<dd>${esc(cap1(style))}</dd>` : todo],
     ["Pied", c.tip ? `<dd>${esc(WS[3].val(c))}</dd>` : todo],
-    ["Bande", BANDS.includes(c.band) ? `<dd>${c.band ? c.band + NB + "mm" : "Sans bande"}</dd>` : todo],
+    ["Bande", BANDS.includes(c.band) ? `<dd>${c.band ? `${cap1(BAND_COLORS[bandColor(c.bc)].fem)}, ${c.band}${NB}mm` : "Sans bande"}</dd>` : todo],
     ...(c.d && !starAllowed(c.d) ? [] : [["Étoile", BANDS.includes(c.band) ? `<dd>${c.star ? "Avec étoile" : "Sans étoile"}</dd>` : todo]]),
     ...(c.luc ? [["Tête", `<dd>Lucioled ${esc(LUC.colors[c.luc].fem)}${c.lucCold ? ", grand froid" : ""}</dd>`]] : [])
   ];
@@ -3414,7 +3432,7 @@ const ACC_TABS = [
 const accTabs = (ad, editing) => editing ? "" : `<h2 class="block-title">Accessoire</h2>
     <div class="mode-grid acc-tabs" role="group" aria-label="Accessoire">${ACC_TABS.map(([id, t, sub, vis]) => `<button type="button" class="opt mode" data-acc="${id}" aria-pressed="${(ad.acc || "filet") === id}"><span class="check">${ICON.check}</span>${vis()}<span><span class="o-t">${t}</span><span class="o-s">${sub}</span></span></button>`).join("")}</div>`;
 const PART_HEAD = { tete: ["Tête à frapper", "Pièce détachée : la tête à frapper clipsée du support filets, avec sa boucle latérale, pour piquets Ø25, Ø30 et Ø35, dans la couleur de votre choix."], etoile: ["Étoile anti-glisse", "Pièce détachée : 3 branches, PEBD noir, en Ø25, Ø30 et Ø35."], pointe: ["Pointes", "Pièces détachées : toutes les pointes, dans le diamètre de vos piquets."],
-  bouchon: ["Bouchons", "Pièces détachées : bouchons à cran (Ø25 à Ø35) et capuchons (Ø50, Ø60)."], sticker: ["Stickers", "Adhésifs jalon (Ø50, Ø60) et bandes rétro-réfléchissantes adhésives (tous diamètres)."] };
+  bouchon: ["Bouchons", "Pièces détachées : bouchons à cran (Ø25 à Ø35) et capuchons (Ø50, Ø60)."], sticker: ["Stickers", "Adhésifs jalon (Ø50, Ø60) et bandes rétro-réfléchissantes adhésives en 6 couleurs (tous diamètres)."] };
 function renderPart(ad, editing) {
   const acc = ad.acc, p = ad.part = cleanPart(acc, ad.part), D = partDescribe(acc, p);
   $("#h-acc").innerHTML = `<span class="slashes" aria-hidden="true"><i></i><i></i></span>${PART_HEAD[acc][0]}`;
@@ -3423,7 +3441,7 @@ function renderPart(ad, editing) {
   const chip = (attr, v, on, label, sub) => `<button type="button" class="len" ${attr}="${v}" aria-pressed="${on}"><b>${label}</b><span>${sub}</span></button>`;
   let h = accTabs(ad, editing);
   if (acc === "sticker") h += `<h2 class="block-title">Type de sticker</h2>
-    <div class="mode-grid luc-opts" role="group" aria-label="Type de sticker">${["jalon", "bande"].map(t => `<button type="button" class="opt mode" data-pst="${t}" aria-pressed="${p.type === t}"><span class="check">${ICON.check}</span><span class="mi pmi">${partSvg("sticker", { type: t, d: t === "jalon" ? 50 : 30, color: "rouge", h: t === "jalon" ? 300 : 150 }, 60)}</span><span><span class="o-t">${STICKER_NAME[t]}</span><span class="o-s">${t === "jalon" ? "Bandes de couleur pour jalon, Ø50 et Ø60" : "Bande H 50 ou 150 mm, tous diamètres"}</span></span></button>`).join("")}</div>`;
+    <div class="mode-grid luc-opts" role="group" aria-label="Type de sticker">${["jalon", "bande"].map(t => `<button type="button" class="opt mode" data-pst="${t}" aria-pressed="${p.type === t}"><span class="check">${ICON.check}</span><span class="mi pmi">${partSvg("sticker", { type: t, d: t === "jalon" ? 50 : 30, color: "rouge", h: t === "jalon" ? 300 : 150 }, 60)}</span><span><span class="o-t">${STICKER_NAME[t]}</span><span class="o-s">${t === "jalon" ? "Bandes de couleur pour jalon, Ø50 et Ø60" : "Bande H 50 ou 150 mm, 6 couleurs, tous diamètres"}</span></span></button>`).join("")}</div>`;
   h += `<h2 class="block-title">Diamètre du piquet</h2>
     <div class="len-grid" role="group" aria-label="Diamètre du piquet">${partDiams(acc, p).map(d => chip("data-pd", d, p.d === d, `Ø${d}`, "mm")).join("")}</div>`;
   if (acc === "pointe") h += `<h2 class="block-title">Pointe <small>compatibles Ø${p.d}</small></h2>
@@ -3431,6 +3449,7 @@ function renderPart(ad, editing) {
   if (acc === "tete") h += `<h2 class="block-title">Couleur de la tête</h2>${palSwatches("data-pc", p.color, "Couleur de la tête à frapper")}`;
   if (acc === "sticker" && p.type === "jalon") h += `<h2 class="block-title">Couleur</h2>
     <div class="swatches" role="group" aria-label="Couleur de l'adhésif">${COLOR_ORDER.map(k => `<button type="button" class="sw" data-pc="${k}" aria-pressed="${p.color === k}"><span class="chip" style="background:${swatchBg(k)}"></span><span class="nm">${esc(COLORS[k].name)}</span></button>`).join("")}</div>`;
+  if (acc === "sticker" && p.type === "bande") h += `<h2 class="block-title">Couleur <small>film rétro-réfléchissant</small></h2>${bandSwatches("data-pbc", p.bc, "Couleur de la bande")}`;
   if (acc === "sticker") h += `<h2 class="block-title">Hauteur</h2>
     <div class="len-grid" role="group" aria-label="Hauteur du sticker">${STICKER_H[p.type].map(v => chip("data-ph", v, p.h === v, fmtInt(v), "mm")).join("")}</div>`;
   h += `<div class="rule">${ICON.info}<span>${esc(D.specs.slice(1).join(". "))}.</span></div>` + accQtyBlock(ad, editing);
@@ -3710,7 +3729,7 @@ function bom() {
     const nCap = (g.bottom === "cap" ? 1 : 0) + (g.luc || g.openTop ? 0 : 1);
     if (nCap) add(`b|${g.cap.id}`, o(3), g.cap.name, g.cap.fix, q * nCap);
     if (g.luc) add(`luc|${g.luc.key}|${c.lucCold ? 1 : 0}`, .5, `Lucioled ${g.luc.fem}`, c.lucCold ? "grand froid -40 °C" : "accu standard", q);
-    if (c.band) add(`r|${c.band}`, 4, "Bande rétro-réfléchissante", `H${NB}${c.band}${NB}mm`, q);
+    if (c.band) add(`r|${c.band}|${bandColor(c.bc)}`, 4, `Bande rétro-réfléchissante ${BAND_COLORS[bandColor(c.bc)].fem}`, `H${NB}${c.band}${NB}mm`, q);
     if (g.star) add(`st|${d}`, o(6), `Étoile anti-glisse Ø${d}`, "PEBD noir, ép. 6 mm", q);
   }
   return [...rows.values()].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, "fr") || a.detail.localeCompare(b.detail, "fr", { numeric: true }));
@@ -4764,7 +4783,8 @@ function bind() {
     if (t.matches("[data-jl]")) { setCfg({ jl: +t.dataset.jl }); const c = CF(); if (c.jn > maxJn(c) && maxJn(c) >= 1) c.jn = maxJn(c); save(); D_().showErr = false; refreshStep(); return; }
     if (t.matches("[data-jn]")) { setCfg({ jn: +t.dataset.jn }); D_().showErr = false; refreshStep(); return; }
     if (t.matches("[data-tip]")) { setCfg({ tip: t.dataset.tip }); D_().showErr = false; refreshStep(); autoNext(4); return; }
-    if (t.matches("[data-band]")) { setCfg({ band: +t.dataset.band }); D_().showErr = false; refreshStep(); return; }
+    if (t.matches("[data-band]")) { setCfg({ band: +t.dataset.band, bc: bandColor(CF().bc) }); D_().showErr = false; refreshStep(); return; }
+    if (t.matches("[data-bc]")) { setCfg({ bc: bandColor(t.dataset.bc) }); refreshStep(); return; }
     if (t.matches("[data-star]")) { setCfg({ star: +t.dataset.star }); D_().showErr = false; refreshStep(); return; }
     if (t.matches("[data-dq]")) { setDraftQty(D_().q + +t.dataset.dq); return; }
     if (t.id === "addLine") { addOrSave(); return; }
@@ -4795,9 +4815,9 @@ function bind() {
     if (t.matches("[data-acc-go]")) { state.adraft = freshAcc(t.dataset.accGo); save(); go("acc"); return; }
     if (t.matches("[data-acc]")) { const ad = AD(); ad.acc = t.dataset.acc; ad.part = isPartId(ad.acc) ? cleanPart(ad.acc, null) : null; save(); renderAcc(); return; }
     /* pièces détachées : diamètre, pointe, type de sticker, couleur, hauteur */
-    if (t.matches("[data-pd],[data-pid],[data-pst],[data-pc],[data-ph]")) {
+    if (t.matches("[data-pd],[data-pid],[data-pst],[data-pc],[data-ph],[data-pbc]")) {
       const ad = AD(), k = t.dataset, p = { ...ad.part };
-      if (k.pd) p.d = +k.pd; if (k.pid) p.id = k.pid; if (k.pc) p.color = k.pc; if (k.ph) p.h = +k.ph;
+      if (k.pd) p.d = +k.pd; if (k.pid) p.id = k.pid; if (k.pc) p.color = k.pc; if (k.ph) p.h = +k.ph; if (k.pbc) p.bc = k.pbc;
       if (k.pst && k.pst !== p.type) { p.type = k.pst; p.h = null; }
       ad.part = cleanPart(ad.acc, p); save(); const y = scrollY; renderAcc(); window.scrollTo(0, y); return;
     }
